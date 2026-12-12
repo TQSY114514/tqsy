@@ -1,0 +1,192 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { siteConfig } from "../../data/site";
+import { formatDate, estimateReadingTime } from "../../utils/blog";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content } = await render(post);
+const readingTime = estimateReadingTime(post.body);
+---
+
+<BaseLayout
+  title={`${post.data.title} · ${siteConfig.title}`}
+  description={post.data.description}
+  currentPath={`/blog/${post.id}`}
+  ogType="article"
+>
+  <article class="article-shell">
+    <div class="container-prose">
+      <a href="/blog" class="back-link">
+        <svg aria-hidden="true"><use href="#icon-arrowLeft"></use></svg>
+        <span>返回笔记</span>
+      </a>
+
+      <header class="article-header">
+        <div class="article-meta">
+          <time datetime={post.data.pubDate.toISOString()}>
+            {formatDate(post.data.pubDate)}
+          </time>
+          <span>·</span>
+          <span>{readingTime}</span>
+          {
+            post.data.tags.length > 0 && (
+              <>
+                <span>·</span>
+                <span>{post.data.tags.map((t) => `#${t}`).join(" ")}</span>
+              </>
+            )
+          }
+        </div>
+
+        <h1 class="article-title" data-cursor="blend">{post.data.title}</h1>
+        <p class="article-desc">{post.data.description}</p>
+      </header>
+
+      <div class="prose article-body">
+        <Content />
+      </div>
+
+      {
+        (prevPost || nextPost) && (
+          <nav class="post-nav" aria-label="上下篇文章">
+            {prevPost ? (
+              <a href={`/blog/${prevPost.id}`} class="post-nav-link">
+                <span class="post-nav-label">← 上一篇</span>
+                <span class="post-nav-title">{prevPost.data.title}</span>
+              </a>
+            ) : (
+              <div />
+            )}
+            {nextPost && (
+              <a href={`/blog/${nextPost.id}`} class="post-nav-link post-nav-next">
+                <span class="post-nav-label">下一篇 →</span>
+                <span class="post-nav-title">{nextPost.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-shell {
+    padding: 44px 0 80px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    transition: color 0.2s var(--ease);
+  }
+
+  .back-link svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .article-header {
+    padding-bottom: 24px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .article-title {
+    display: inline-block;
+    font-size: clamp(1.75rem, 3.8vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.18;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .article-desc {
+    color: var(--text-secondary);
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+
+  .article-body {
+    padding-bottom: 44px;
+  }
+
+  .post-nav {
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .post-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 0;
+  }
+
+  .post-nav-next {
+    text-align: right;
+  }
+
+  .post-nav-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+  }
+
+  .post-nav-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  @media (max-width: 640px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .post-nav-next {
+      text-align: left;
+    }
+  }
+</style>

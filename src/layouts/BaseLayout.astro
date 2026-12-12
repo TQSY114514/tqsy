@@ -1,0 +1,215 @@
+---
+import "../styles/tokens.css";
+import "../styles/global.css";
+import { allIcons } from "../data/icons";
+import { siteConfig } from "../data/site";
+import Navbar from "../components/Navbar.astro";
+import MusicPlayer from "../components/MusicPlayer.astro";
+import CustomCursor from "../components/CustomCursor.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  currentPath?: string;
+  ogType?: "website" | "article";
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title = siteConfig.title,
+  description = siteConfig.description,
+  currentPath = "/",
+  ogType = "website",
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = new URL(currentPath, siteConfig.siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+
+    <script is:inline>
+      (() => {
+        let theme = "dark";
+        try {
+          const saved = localStorage.getItem("tqsy:theme");
+          if (saved === "light" || saved === "dark") theme = saved;
+        } catch {}
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    />
+    <link rel="preconnect" href="https://videotourl.com" crossorigin />
+
+    <meta name="theme-color" content="#0a0a0b" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    <link rel="icon" href={siteConfig.avatar} />
+    <link rel="apple-touch-icon" href={siteConfig.avatar} />
+
+    <meta name="description" content={description} />
+    <meta name="keywords" content={siteConfig.keywords} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={siteConfig.avatar} />
+    <meta property="og:type" content={ogType} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:site_name" content={siteConfig.title} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <svg style="display: none;" aria-hidden="true">
+      {
+        Object.entries(allIcons).map(([id, path]) => (
+          <symbol id={`icon-${id}`} viewBox="0 0 24 24">
+            <path d={path} />
+          </symbol>
+        ))
+      }
+    </svg>
+
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <Navbar currentPath={currentPath} />
+
+    <main id="main-content" class="page-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <span class="footer-copy">© 2026 TQSY · REV.2026</span>
+        <nav class="footer-links" aria-label="页脚链接">
+          <a
+            href="https://github.com/TQSY114514/springy-cursor"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>cursor: springy-cursor</span>
+          </a>
+          <a href="/blog/colophon">构建说明</a>
+          <a href={siteConfig.repoUrl} target="_blank" rel="noopener noreferrer">
+            <span>GitHub</span>
+            <svg aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
+          </a>
+        </nav>
+      </div>
+    </footer>
+
+    <MusicPlayer />
+    <CustomCursor />
+
+    <script is:inline>
+      (() => {
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute(
+            "content",
+            document.documentElement.dataset.theme === "light" ? "#f4f2ec" : "#0a0a0b"
+          );
+        }
+
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const targets = Array.from(document.querySelectorAll(".reveal"));
+        if (targets.length === 0) return;
+
+        if (reduced || !("IntersectionObserver" in window)) {
+          targets.forEach((el) => el.classList.add("is-visible"));
+          return;
+        }
+
+        document.documentElement.classList.add("has-reveal");
+        const showElement = (el) => el.classList.add("is-visible");
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+                showElement(entry.target);
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
+        );
+
+        targets.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.95) {
+            showElement(el);
+          } else {
+            observer.observe(el);
+          }
+        });
+
+        setTimeout(() => {
+          targets.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight) showElement(el);
+          });
+        }, 1000);
+      })();
+    </script>
+  </body>
+</html>
+
+<style>
+  .page-main {
+    padding-top: var(--nav-h);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    padding: 36px 0 92px;
+  }
+
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.2s var(--ease);
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+
+  .footer-links svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+</style>

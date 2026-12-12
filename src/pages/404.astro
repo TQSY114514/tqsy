@@ -1,38 +1,69 @@
 ---
-const title = "404";
-const icon = "https://files.catbox.moe/vui2ub.jpg";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../data/site";
 ---
 
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404 · TQSY's Space</title>
-  <link rel="icon" href={icon} />
-  <style>
-    :root { --miku-green: #00cfb5; --bg: #0a0a0c; --fg: #f5f5f7; --muted: #86868b; }
-    @media (prefers-color-scheme: light) { :root { --bg: #fcfcfc; --fg: #1d1d1f; --muted: #86868b; } }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      min-height: 100dvh; display: grid; place-items: center; gap: 18px;
-      background: var(--bg); color: var(--fg); text-align: center; padding: 24px;
-      font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
-    }
-    img { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; }
-    h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.02em; }
-    p { color: var(--muted); font-size: 0.9rem; }
-    a {
-      margin-top: 8px; display: inline-block; padding: 10px 22px; border-radius: 50px;
-      color: var(--miku-green); border: 1px solid var(--miku-green); text-decoration: none;
-      font-size: 0.85rem; font-weight: 600; transition: background 0.3s, color 0.3s;
-    }
-    a:hover { background: var(--miku-green); color: var(--bg); }
-  </style>
-</head>
-<body>
-  <img src={icon} alt="TQSY" width="72" height="72" />
-  <h1>404</h1>
-  <p>这个页面不存在，或者已经被我删掉了。</p>
-  <a href="/">回到首页</a>
-</body>
-</html>
+<BaseLayout title={`404 · ${siteConfig.title}`} description="页面未找到" noindex={true}>
+  <section class="not-found">
+    <div class="container not-found-inner">
+      <div class="not-found-kicker">ERROR // 404</div>
+      <h1 class="not-found-code" data-cursor="blend">404</h1>
+      <p class="not-found-text">这个页面不存在，或者已经在重构中被移除了。</p>
+      <div class="not-found-actions">
+        <a href="/" class="editorial-link">
+          <span>回到首页</span>
+          <svg aria-hidden="true"><use href="#icon-arrowRight"></use></svg>
+        </a>
+        <a href="/blog/colophon" class="editorial-link">
+          <span>构建说明</span>
+          <svg aria-hidden="true"><use href="#icon-arrowRight"></use></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    min-height: calc(100dvh - 180px);
+    display: flex;
+    align-items: center;
+    padding: 48px 0;
+  }
+
+  .not-found-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .not-found-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+
+  .not-found-code {
+    display: inline-block;
+    font-size: clamp(4.5rem, 12vw, 7.5rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.94;
+    color: var(--text);
+  }
+
+  .not-found-text {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    max-width: 380px;
+    margin-bottom: 10px;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+</style>

@@ -1,698 +1,1185 @@
 ---
-// TQSY's Space - V5.8 (迎回 Epic Games · 4 + 3 + 4 对称布局)
-const title = "TQSY's Space";
-const description = "Welcome to Weather Holy Salt · TQSY's personal space 🪐";
-const siteUrl = "https://github.com/TQSY114514/tqsy";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  siteConfig,
+  aboutFacts,
+  projects,
+  navGroups,
+  emails,
+} from "../data/site";
+import { fetchRepoMeta } from "../utils/github";
 
-const globalIcon = "https://files.catbox.moe/vui2ub.jpg";
+const enrichedProjects = await Promise.all(
+  projects.map(async (project) => {
+    const live = await fetchRepoMeta(project.repoSlug, project.stars);
+    return {
+      ...project,
+      liveStars: live?.stars ?? project.stars,
+      updatedAt: live?.updatedAt ?? "",
+    };
+  })
+);
 
-// ✨ 1. SVG Sprite 字典：包含 11 个核心节点的图标路径(删除了wakatime,syosetu,anilist,watcha,酷狗,niconico,raddit,小红书,即刻,微博,ModelScope,Hugging Face,touchgal,ioicode,facebook,ins,youtube,pixai,pixiv,贴吧,编程猫)
-const icons = {
-  github: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
-  juejin: "M11.963 1.34l-9.28 7.397 2.457 1.956 6.823-5.437 6.823 5.437 2.457-1.956-9.28-7.397zM20.243 14.88l2.457-1.956-10.737-8.547L1.226 12.924l2.457 1.956 8.28-6.59 8.28 6.59zM11.963 10.3l-5.617 4.475 2.457 1.956 3.16-2.52 3.16 2.52 2.457-1.956-5.617-4.475zM11.963 16.5l-3.34 2.66 2.457 1.956.883-.704.883.704 2.457-1.956-3.34-2.66z",
-  nodeseek: "M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.2l6.9 3.8-6.9 3.8-6.9-3.8L12 4.2zM5 8.7l6 3.3v6.7l-6-3.3V8.7zm8 10v-6.7l6-3.3v6.7l-6 3.3z",
-  luogu: "M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm0 4c2.206 0 4 1.794 4 4s-1.794 4-4 4-4-1.794-4-4 1.794-4 4-4zm0 15.5c-2.674 0-5.105-1.32-6.59-3.371.033-2.14 4.379-3.329 6.59-3.329s6.557 1.189 6.59 3.329c-1.485 2.051-3.916 3.371-6.59 3.371z",
-  steam: "M11.979 0C5.362 0 .001 5.362.001 11.979c0 4.996 3.076 9.278 7.426 11.082l3.411-4.887c-.126-.416-.2-.848-.2-1.28 0-2.493 2.023-4.516 4.516-4.516s4.516 2.023 4.516 4.516-2.023 4.516-4.516 4.516c-1.405 0-2.659-.652-3.451-1.657l-4.994 3.473a11.942 11.942 0 003.284.448c6.617 0 11.978-5.362 11.978-11.979C23.957 5.362 18.596 0 11.979 0zM15.156 18.528c-1.01 0-1.83-.819-1.83-1.829 0-1.01.82-1.829 1.83-1.829s1.83.819 1.83 1.829c0 1.01-.82 1.829-1.83 1.829zm2.464-5.632A4.27 4.27 0 0015.156 11.6c-2.355 0-4.269 1.913-4.269 4.268 0 .428.067.842.186 1.233L7.747 19.46a4.542 4.542 0 01-3.833.84c-1.745-.487-2.77-2.302-2.285-4.048.486-1.745 2.301-2.77 4.047-2.284.957.266 1.705.932 2.13 1.765l3.483-4.996a4.254 4.254 0 01-1.39-3.138c0-2.355 1.913-4.268 4.268-4.268s4.268 1.913 4.268 4.268c0 1.865-1.196 3.451-2.815 4.03z",
-  epic: "M12 0L1.74 3.16v13.06L12 24l10.26-7.78V3.16L12 0zm7.31 15.54h-3.47v-2.07h3.47v2.07zm-4.71-3.64H6.84V9.83h7.76v2.07zm4.71-3.64h-3.47V6.19h3.47v2.07z",
-  xbox: "M11.895 0C5.32 0 0 5.32 0 11.895c0 6.574 5.32 11.894 11.895 11.894 6.574 0 11.894-5.32 11.894-11.894C23.789 5.32 18.468 0 11.895 0zm-5.78 4.218A9.704 9.704 0 0111.895 2.16c2.189 0 4.208.724 5.82 1.938-.857.77-2.782 1.932-5.736 2.37-3.08-.458-5.045-1.667-5.864-2.25zm11.233 2.152c1.944 1.554 2.809 3.528 2.809 5.525 0 2.22-.924 4.093-2.316 5.419-1.077-2.355-3.322-4.141-5.727-4.607 2.126-1.127 4.144-3.344 5.234-6.337zM4.603 6.435c1.107 3 3.126 5.216 5.23 6.326-2.39.467-4.655 2.258-5.71 4.603-1.385-1.332-2.316-3.195-2.316-5.415 0-1.996.862-3.955 2.796-5.514zm1.182 11.13c2.03-1.636 4.316-2.12 6.11-2.12 1.776 0 4.088.484 6.136 2.138A9.728 9.728 0 0111.894 21.63a9.75 9.75 0 01-6.109-4.065z",
-  bangumi: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z",
-  bilibili: "M17.813 1.15a.75.75 0 01.466.94l-1.393 4.13h2.364c1.84 0 3.25 1.5 3.25 3.32v10.12c0 1.81-1.41 3.32-3.25 3.32H5.101c-1.84 0-3.25-1.5-3.25-3.32V9.54c0-1.81 1.41-3.32 3.25-3.32h2.364l-1.393-4.13a.75.75 0 111.41-.47l1.615 4.6h5.405l1.615-4.6a.75.75 0 01.947-.47zM19.25 7.72H4.75c-.774 0-1.25.56-1.25 1.32v10.12c0 .76.476 1.32 1.25 1.32h14.5c.774 0 1.25-.56 1.25-1.32V9.04c0-.76-.476-1.32-1.25-1.32zm-11 3.3c.69 0 1.25.56 1.25 1.25v1.65c0 .69-.56 1.25-1.25 1.25s-1.25-.56-1.25-1.25v-1.65c0-.69.56-1.25 1.25-1.25zm7.5 0c.69 0 1.25.56 1.25 1.25v1.65c0 .69-.56 1.25-1.25 1.25s-1.25-.56-1.25-1.25v-1.65c0-.69.56-1.25 1.25-1.25z",
-  zhihu: "M21 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-1 14H7V6h13v12zM3 18H2V6h1v12zm11-9h-4v2h4V9zm0 4h-4v2h4v-2z",
-  x: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
-};
+const featuredProjects = enrichedProjects.filter((p) => p.featured);
+const tracklistProjects = enrichedProjects.filter((p) => !p.featured);
+const sameAsLinks = navGroups.flatMap((group) => group.items.map((item) => item.url));
 
-const navData = [
-  {
-    category: "01 // CODE & DEV",
-    items: [
-      { name: "GitHub", url: "https://github.com/TQSY114514", icon: "github" },
-      { name: "Juejin", url: "https://juejin.cn/user/322599780621963", icon: "juejin" },
-      { name: "NodeSeek", url: "https://www.nodeseek.com/space/69761#/general", icon: "nodeseek" },
-      { name: "Luogu", url: "https://luogu.com.cn/user/1849345", icon: "luogu" }
-    ]
-  },
-  {
-    category: "02 // GAMING",
-    items: [
-      { name: "Steam", url: "https://steamcommunity.com/profiles/76561199885694539/", icon: "steam" },
-      { name: "Epic Games", url: "https://store.epicgames.com/u/534df435083b40dbb61f5d929ed60353", icon: "epic" },
-      { name: "Xbox", url: "https://www.xbox.com/en-SG/play/user/TQSY9851", icon: "xbox" }
-    ]
-  },
-  {
-    category: "03 // MEDIA & ACG",
-    items: [
-      { name: "Bilibili", url: "https://space.bilibili.com/1180124107", icon: "bilibili" },
-      { name: "Bangumi", url: "https://bangumi.tv/user/tqsy114514", icon: "bangumi" },
-      { name: "Zhihu", url: "https://www.zhihu.com/people/3gldbm", icon: "zhihu" },
-      { name: "X (Twitter)", url: "https://x.com/TQSY114514", icon: "x" }
-    ]
-  }
-];
-
-const sameAsLinks = navData.flatMap(group => group.items.map(item => item.url));
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
-  "mainEntity": {
+  mainEntity: {
     "@type": "Person",
-    "name": "TQSY",
-    "alternateName": ["天气圣盐", "Weather Holy Salt", "tqishengyan"],
-    "description": description,
-    "image": globalIcon,
-    "url": siteUrl,
-    "sameAs": sameAsLinks
-  }
+    name: siteConfig.handle,
+    alternateName: [...siteConfig.altNames],
+    description: siteConfig.description,
+    image: siteConfig.avatar,
+    url: siteConfig.siteUrl,
+    sameAs: sameAsLinks,
+  },
 };
+
+const filterTabs = [
+  { id: "all", label: "ALL" },
+  { id: "ai", label: "AI TOOLS" },
+  { id: "plugin", label: "PLUGINS" },
+  { id: "creative", label: "CREATIVE" },
+] as const;
+
+const wordmarkChars = ["T", "Q", "S", "Y"];
 ---
 
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title}</title>
-  
-  <link rel="preconnect" href="https://videotourl.com" crossorigin />
+<BaseLayout title={siteConfig.title} description={siteConfig.description} currentPath="/" jsonLd={jsonLd}>
+  <!-- Masthead Hero -->
+  <section id="top" class="masthead">
+    <div class="container">
+      <div class="masthead-meta">
+        <span class="meta-serial">{siteConfig.mastheadLeft}</span>
+        <span>{siteConfig.mastheadRight}</span>
+      </div>
 
-  <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" href={globalIcon} />
-  <link rel="apple-touch-icon" href={globalIcon} />
+      <div class="masthead-wordmark" id="mastheadWordmark">
+        <span class="crop-mark crop-tl" aria-hidden="true"></span>
+        <span class="crop-mark crop-tr" aria-hidden="true"></span>
+        <span class="crop-mark crop-bl" aria-hidden="true"></span>
+        <span class="crop-mark crop-br" aria-hidden="true"></span>
+        <div class="masthead-scanline" aria-hidden="true"></div>
+        <div class="masthead-beam" aria-hidden="true"></div>
+        <h1 class="masthead-title" id="mastheadInstrument" data-cursor="blend" aria-label="TQSY">
+          {
+            wordmarkChars.map((ch) => (
+              <span class="wm-char" data-char={ch}>
+                {ch}
+              </span>
+            ))
+          }
+        </h1>
+      </div>
 
-  <meta name="description" content={description} />
-  <meta name="keywords" content="TQSY, Weather Holy Salt, tqishengyan, 天气圣盐, 个人主页, 极客, 初音未来" />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:image" content={globalIcon} />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content={siteUrl} />
-  <meta property="og:site_name" content="TQSY's Space" />
-  <meta property="og:locale" content="zh_CN" />
-  <meta name="twitter:card" content="summary_large_image" />
+      <div class="masthead-sub">
+        <div class="masthead-bio-block">
+          <img
+            src={siteConfig.avatar}
+            alt="TQSY 头像"
+            width="52"
+            height="52"
+            class="masthead-avatar"
+            decoding="async"
+          />
+          <div>
+            <p class="masthead-lead">{siteConfig.heroLead}</p>
+            <p class="masthead-bio">{siteConfig.heroBio}</p>
+          </div>
+        </div>
 
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-
-  <style>
-    :root {
-      --miku-green: #00cfb5;
-      --miku-blue: #00a3e0;
-      --bg-white: #fcfcfc;
-      --text-dark: #1d1d1f;
-      --text-gray: #86868b;
-      
-      --vp-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.05));
-      --vp-glass-border: rgba(255, 255, 255, 0.15);
-      --vp-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-      --glass-hover: rgba(0, 207, 181, 0.08);
-      
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
-      --dot-color: rgba(0, 0, 0, 0.03);
-      --noise-opacity: 0.015;
-      --particle-theme: rgba(80, 130, 120, 0.25); 
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg-white: #0a0a0c;
-        --text-dark: #f5f5f7;
-        --text-gray: #a1a1a6;
-        
-        --vp-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-        --vp-glass-border: rgba(255, 255, 255, 0.08);
-        --vp-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-        --glass-hover: rgba(0, 207, 181, 0.15);
-        
-        --dot-color: rgba(255, 255, 255, 0.02);
-        --noise-opacity: 0.025;
-        --particle-theme: rgba(160, 210, 200, 0.2);
-      }
-    }
-
-    /* ✨ a11y: 全局无障碍焦点光环 */
-    *:focus-visible { outline: 2px solid var(--miku-green); outline-offset: 4px; border-radius: inherit; }
-    ::selection { background-color: var(--miku-green); color: #ffffff; }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
-    ::-webkit-scrollbar { width: 0px; height: 0px; }
-
-    body { 
-      background-color: var(--bg-white); color: var(--text-dark); 
-      font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "SF Pro Text", sans-serif; 
-      overflow-x: hidden;
-      transition: background-color 0.5s var(--ease), color 0.5s var(--ease);
-    }
-
-    .bg-system { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
-    
-    .bg-glow-1 { 
-      position: absolute; top: -20%; right: -20%; width: 80vmax; height: 80vmax; 
-      background: radial-gradient(closest-side, rgba(0, 207, 181, 0.15) 0%, rgba(0, 207, 181, 0) 100%); 
-      animation: aurora-1 10s infinite ease-in-out;
-    }
-    .bg-glow-2 { 
-      position: absolute; bottom: -20%; left: -20%; width: 80vmax; height: 80vmax; 
-      background: radial-gradient(closest-side, rgba(0, 163, 224, 0.12) 0%, rgba(0, 163, 224, 0) 100%); 
-      animation: aurora-2 12s infinite ease-in-out;
-    }
-    .particle-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    
-    .bg-grid {
-      position: absolute; inset: 0; background-image: radial-gradient(var(--dot-color) 1px, transparent 1px); background-size: 24px 24px;
-    }
-    .bg-noise {
-      position: absolute; inset: 0; opacity: var(--noise-opacity);
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    }
-
-    @keyframes aurora-1 { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; } 50% { transform: translate(-5%, 5%) scale(1.1); opacity: 1; } }
-    @keyframes aurora-2 { 0%, 100% { transform: translate(0, 0) scale(1.1); opacity: 1; } 50% { transform: translate(5%, -5%) scale(0.9); opacity: 0.6; } }
-
-    .hero { height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; user-select: none; -webkit-user-select: none; }
-
-    .hero h1 { 
-      font-size: clamp(3.2rem, 10vw, 6.5rem); font-weight: 800; 
-      background: linear-gradient(var(--text-dark), var(--text-gray)); 
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
-      animation: titleReveal 1.2s var(--ease) 0.1s both; 
-      line-height: 1.1; margin-bottom: 12px;
-    }
-    @keyframes titleReveal { 0% { opacity: 0; filter: blur(12px); transform: translateY(15px); } 100% { opacity: 1; filter: blur(0); transform: translateY(0); } }
-    
-    .typewriter-box { display: flex; align-items: center; justify-content: center; height: 20px; opacity: 0; animation: titleReveal 1s var(--ease) 0.5s both; }
-    .hero-sub { color: var(--text-gray); letter-spacing: 0.15em; text-transform: uppercase; font-size: 0.85rem; font-family: monospace; font-weight: 600; }
-    .cursor { display: inline-block; width: 1ch; height: 1.1em; background-color: var(--miku-green); margin-left: 6px; animation: blink 1s step-end infinite; }
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-    .container { max-width: 580px; margin: 0 auto; padding: 0 20px 250px 20px; }
-
-    .category-title {
-      font-family: monospace;
-      font-size: 11px; font-weight: 700; color: var(--text-gray); letter-spacing: 0.2em; text-transform: uppercase;
-      margin: 40px 0 16px 12px; opacity: 0; transform: translateY(20px);
-      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
-    }
-    .category-title.show { opacity: 0.8; transform: translateY(0); }
-
-    .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 8px; }
-    /* ✨ 当分类为奇数个卡片时（如 Gaming 的 3 个），最后一项自动横跨两列居中托底 */
-    .nav-grid > .nav-item:last-child:nth-child(odd) { grid-column: span 2; }
-
-    .vp-glass {
-      background: var(--vp-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--vp-glass-border); box-shadow: var(--vp-glass-shadow);
-    }
-
-    .nav-item { 
-      display: flex; align-items: center; justify-content: space-between; 
-      padding: 20px 24px; border-radius: 24px; text-decoration: none; 
-      color: var(--text-dark); font-weight: 600; opacity: 0; transform: translateY(30px);
-      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease), background-color 0.5s var(--ease);
-      user-select: none; -webkit-user-select: none; height: 100%;
-    }
-    .nav-item:hover, .nav-item:active { will-change: transform, opacity; }
-    
-    .nav-left-zone { display: flex; align-items: center; gap: 14px; }
-    .nav-item svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; transition: transform 0.4s var(--ease); }
-    .nav-item span { transition: color 0.4s var(--ease); }
-    .nav-item .arrow { color: var(--text-gray); opacity: 0.6; font-family: monospace; }
-    .nav-item.show { opacity: 1; transform: translateY(0); }
-    
-    @media (hover: hover) {
-      .nav-item.show:hover { transform: translateY(-4px); border-color: var(--miku-green); box-shadow: 0 10px 40px rgba(0,207,181,0.15); }
-      .nav-item.show:hover span { color: var(--miku-green); }
-      .nav-item.show:hover svg { transform: scale(1.1); color: var(--miku-green); }
-    }
-    .nav-item.show:active { transform: scale(0.97); background: var(--glass-hover); transition: transform 0.1s, background 0.1s; }
-
-    .source-footer { text-align: center; margin-top: 60px; opacity: 0; animation: fadeIn 1.5s var(--ease) 1s forwards; }
-    @keyframes fadeIn { to { opacity: 1; } }
-    .source-footer a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; color: var(--text-gray); text-decoration: none; letter-spacing: 0.05em; transition: color 0.3s var(--ease), opacity 0.3s var(--ease); user-select: none; -webkit-user-select: none; opacity: 0.6; }
-    .source-footer svg { width: 13px; height: 13px; fill: currentColor; }
-    @media (hover: hover) { .source-footer a:hover { color: var(--miku-green); opacity: 1; } }
-
-    .player-card { 
-      position: fixed; left: 25px; bottom: 25px; width: 320px; padding: 14px; 
-      border-radius: 24px; display: flex; flex-direction: column; gap: 12px; 
-      z-index: 1000; opacity: 0; animation: slideInLeft 1.2s var(--ease) 1s forwards;
-      will-change: transform, opacity; user-select: none; -webkit-user-select: none;
-    }
-    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
-
-    .player-upper { display: flex; align-items: center; gap: 12px; }
-    .album-cover { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; transition: 0.4s var(--ease); pointer-events: none; }
-    .is-playing .album-cover { box-shadow: 0 0 20px rgba(0,207,181,0.25); transform: scale(1.02); }
-
-    .song-info { flex: 1; overflow: hidden; }
-    .song-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .song-artist { font-size: 11px; color: var(--miku-green); margin-top: 1px; font-weight: 500; }
-    
-    .play-pause { 
-      width: 34px; height: 34px; background: var(--text-dark); color: var(--bg-white); 
-      border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: transform 0.2s; flex-shrink: 0;
-    }
-    .play-pause:active { transform: scale(0.88); transition: transform 0.1s; }
-    .play-pause svg { width: 14px; height: 14px; fill: currentColor; }
-    #icon-pause { display: none; }
-    .is-playing #icon-play { display: none; }
-    .is-playing #icon-pause { display: block; }
-
-    .player-progress-zone { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; position: relative; }
-    .progress-bar-bg { width: 100%; height: 4px; background: rgba(0,0,0,0.06); border-radius: 2px; position: relative; overflow: hidden; }
-    @media (prefers-color-scheme: dark) { .progress-bar-bg { background: rgba(255,255,255,0.1); } }
-    .progress-bar-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--miku-green); border-radius: 2px; transition: width 0.1s linear; pointer-events: none; }
-    
-    .progress-slider {
-      -webkit-appearance: none; appearance: none;
-      width: 100%; height: 100%; position: absolute; top: 0; left: 0; margin: 0;
-      background: transparent; outline: none; z-index: 2; cursor: pointer;
-    }
-    .progress-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 0; height: 0; }
-    .progress-slider::-moz-range-thumb { width: 0; height: 0; border: none; }
-
-    .player-time-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-gray); font-family: monospace; letter-spacing: 0.05em; pointer-events: none; }
-
-    .contact-panel { 
-      position: fixed; right: 25px; bottom: 25px; 
-      display: flex; flex-direction: column; align-items: flex-end; gap: 8px; 
-      z-index: 1001; pointer-events: none; 
-      visibility: hidden; transition: visibility 0.4s;
-    }
-    body.is-bottom .contact-panel { pointer-events: auto; visibility: visible; }
-
-    .email-chip { 
-      --chip-x: 40px; --chip-op: 0;
-      padding: 8px 16px; border-radius: 50px; font-size: 10px; 
-      color: var(--text-gray); text-decoration: none; font-family: monospace; 
-      cursor: pointer; transform: translateX(var(--chip-x)); opacity: var(--chip-op);
-      transition: background 0.3s, color 0.3s, border 0.3s, transform 0.4s var(--ease), opacity 0.4s; user-select: none; -webkit-user-select: none;
-    }
-    .email-chip:not([data-ready]) { opacity: 0 !important; pointer-events: none; }
-
-    @media (hover: hover) { .email-chip:hover { background: var(--miku-green); color: white; border-color: var(--miku-green); transform: translateX(calc(var(--chip-x) - 5px)); } }
-
-    @media (max-width: 600px) {
-      .nav-grid { grid-template-columns: 1fr; }
-      .nav-grid > .nav-item:last-child:nth-child(odd) { grid-column: span 1; }
-      .hero h1 { font-size: 3.2rem !important; margin-bottom: 10px; }
-      .hero-sub { font-size: 0.75rem; }
-      .player-card { width: 190px !important; left: 10px !important; bottom: 10px !important; padding: 10px !important; gap: 6px !important; border-radius: 18px !important; }
-      .album-cover { width: 32px !important; height: 32px !important; border-radius: 8px !important; }
-      .song-name { font-size: 11px !important; }
-      .song-artist { font-size: 9px !important; }
-      .play-pause { width: 26px !important; height: 26px !important; }
-      .play-pause svg { width: 10px !important; height: 10px !important; }
-      .player-time-labels { font-size: 8px !important; }
-      .progress-bar-bg { height: 3px !important; }
-      .contact-panel { right: 10px !important; bottom: 10px !important; gap: 4px !important; }
-      .email-chip { padding: 5px 10px !important; font-size: 8.5px !important; }
-      .nav-item { padding: 18px 20px !important; border-radius: 20px !important; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-      .nav-item, .category-title { opacity: 1; transform: translateY(0); }
-      .email-chip { opacity: 1; transform: translateX(0) !important; }
-      .bg-glow-1, .bg-glow-2 { animation: none !important; } 
-      .hero h1 { filter: none !important; opacity: 1 !important; transform: none !important; }
-      .player-card { opacity: 1 !important; transform: none !important; animation: none !important; }
-    }
-  </style>
-</head>
-<body>
-
-  <svg style="display: none;" aria-hidden="true">
-    {Object.entries(icons).map(([id, path]) => (
-      <symbol id={`icon-${id}`} viewBox="0 0 24 24"><path d={path}></path></symbol>
-    ))}
-  </svg>
-
-  <div class="bg-system">
-    <div class="bg-glow-1"></div>
-    <div class="bg-glow-2"></div>
-    <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
-    <div class="bg-grid"></div>
-    <div class="bg-noise"></div>
-  </div>
-
-  <section class="hero">
-    <h1>{title}</h1>
-    <div class="typewriter-box">
-      <span class="hero-sub" id="typewriter"></span><span class="cursor"></span>
+        <nav class="masthead-actions" aria-label="快速跳转">
+          <a href="#projects" class="editorial-link">
+            <span>浏览作品</span>
+            <svg aria-hidden="true"><use href="#icon-arrowRight"></use></svg>
+          </a>
+          <a
+            href="https://github.com/TQSY114514"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="editorial-link"
+          >
+            <span>GitHub</span>
+            <svg aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
+          </a>
+        </nav>
+      </div>
     </div>
   </section>
 
-  <main class="container">
-    <nav class="nav-list" id="navList" aria-label="个人主页导航矩阵">
-      {navData.map(group => (
-        <div class="category-section">
-          <div class="category-title">{group.category}</div>
-          <div class="nav-grid">
-            {group.items.map(item => (
-              <a href={item.url} target="_blank" rel="noopener noreferrer" class="nav-item vp-glass">
-                <div class="nav-left-zone">
-                  <svg><use href={`#icon-${item.icon}`}></use></svg>
-                  <span>{item.name}</span>
+  <!-- SEC.01 About -->
+  <section id="about" class="margin-section">
+    <div class="container margin-grid">
+      <div class="margin-rail reveal">
+        <span class="rail-index">SEC.01</span>
+        <h2 class="rail-title">简介</h2>
+      </div>
+
+      <div class="margin-body reveal">
+        <p class="about-intro">
+          比起找现成方案凑合，更习惯在遇到卡点时直接写个小工具或插件解决。从桌面端多模型工作台、宿主外观扩展到纯代码绘制的音乐 PV，把正在维护的仓库和常用入口收拢在这里。
+        </p>
+
+        <dl class="facts-ledger">
+          {
+            aboutFacts.map((fact) => (
+              <div class="fact-row">
+                <dt class="fact-label">{fact.label}</dt>
+                <dd class="fact-value">{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEC.02 Projects (Spec Sheets) -->
+  <section id="projects" class="margin-section">
+    <div class="container margin-grid">
+      <div class="margin-rail reveal">
+        <span class="rail-index">SEC.02</span>
+        <h2 class="rail-title">作品</h2>
+      </div>
+
+      <div class="margin-body">
+        <div class="filter-tabs reveal" role="group" aria-label="按分类筛选作品">
+          {
+            filterTabs.map((tab, idx) => (
+              <button
+                type="button"
+                class:list={["filter-tab", { "is-active": idx === 0 }]}
+                data-filter={tab.id}
+                aria-pressed={idx === 0 ? "true" : "false"}
+              >
+                {tab.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="flagship-split reveal" id="featuredProjectsGrid">
+          {
+            featuredProjects.map((project) => (
+              <article class="flagship-item project-card" data-category={project.category}>
+                <span class="crop-mark crop-tl" aria-hidden="true"></span>
+                <span class="crop-mark crop-br" aria-hidden="true"></span>
+
+                <div class="flagship-head">
+                  <span class="item-meta">
+                    <span class="item-index">{project.specCode}</span>
+                    <span>/</span>
+                    <span>{project.categoryLabel}</span>
+                  </span>
+
+                  <div class="flagship-telemetry">
+                    {project.updatedAt && <span class="meta-rev">UPD {project.updatedAt}</span>}
+                    {project.liveStars !== undefined && (
+                      <span class="star-count" aria-label={`${project.liveStars} Stars`}>
+                        <svg aria-hidden="true"><use href="#icon-star"></use></svg>
+                        <span>{project.liveStars}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <span class="arrow">→</span>
-              </a>
-            ))}
+
+                <h3 class="flagship-name">{project.name}</h3>
+                <p class="flagship-summary">{project.summary}</p>
+
+                <dl class="spec-grid">
+                  {project.specs.map((spec) => (
+                    <div class="spec-cell">
+                      <dt>{spec.label}</dt>
+                      <dd>{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div class="flagship-foot">
+                  <span class="stack-inline">{project.stack.join(" · ")}</span>
+                  <div class="item-links">
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="editorial-link"
+                    >
+                      <span>GitHub</span>
+                      <svg aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
+                    </a>
+                    {project.demoUrl && (
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="editorial-link"
+                      >
+                        <span>{project.demoLabel ?? "访问"}</span>
+                        <svg aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+
+        <div class="tracklist reveal" id="secondaryProjectsGrid">
+          {
+            tracklistProjects.map((project) => (
+              <article class="track-row project-card" data-category={project.category}>
+                <div class="track-left">
+                  <span class="item-index">{project.specCode}</span>
+                  <div>
+                    <div class="track-title-line">
+                      <h3 class="track-name">{project.name}</h3>
+                      <span class="track-cat">{project.categoryLabel}</span>
+                      {project.updatedAt && <span class="meta-rev">UPD {project.updatedAt}</span>}
+                      {project.liveStars !== undefined && project.liveStars > 0 && (
+                        <span class="star-count" aria-label={`${project.liveStars} Stars`}>
+                          <svg aria-hidden="true"><use href="#icon-star"></use></svg>
+                          <span>{project.liveStars}</span>
+                        </span>
+                      )}
+                    </div>
+                    <p class="track-summary">{project.summary}</p>
+                    <div class="track-specs">
+                      {project.specs.map((spec) => (
+                        <span class="track-spec-chip">
+                          <span class="spec-k">{spec.label}:</span> {spec.value}
+                        </span>
+                      ))}
+                      <span class="stack-inline">{project.stack.join(" · ")}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="item-links">
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="editorial-link"
+                  >
+                    <span>GitHub</span>
+                    <svg aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
+                  </a>
+                  {project.demoUrl && (
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="editorial-link"
+                    >
+                      <span>{project.demoLabel ?? "访问"}</span>
+                      <svg aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEC.03 Index & Contact -->
+  <section id="links" class="margin-section">
+    <div class="container margin-grid">
+      <div class="margin-rail reveal">
+        <span class="rail-index">SEC.03</span>
+        <h2 class="rail-title">索引</h2>
+      </div>
+
+      <div class="margin-body reveal">
+        <div class="index-columns">
+          {
+            navGroups.map((group) => (
+              <div class="index-col">
+                <div class="index-col-head">{group.category}</div>
+                <ul class="index-list">
+                  {group.items.map((item) => (
+                    <li>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="index-link"
+                      >
+                        <span class="index-link-left">
+                          <svg aria-hidden="true"><use href={`#icon-${item.icon}`}></use></svg>
+                          <span>{item.name}</span>
+                        </span>
+                        <svg class="index-arrow" aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="mailbox-block">
+          <div class="mailbox-head">
+            <span class="mailbox-label">邮箱</span>
+            <span class="mailbox-hint">点击复制地址。</span>
+          </div>
+          <div class="email-grid" id="emailGrid">
+            {
+              emails.map((item) => (
+                <button
+                  type="button"
+                  class="email-cell"
+                  data-user={item.user}
+                  data-host={item.host}
+                >
+                  <span class="email-label">{item.label}</span>
+                  <span class="email-addr">Loading...</span>
+                  <svg class="email-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+                </button>
+              ))
+            }
           </div>
         </div>
-      ))}
-    </nav>
-
-    <footer class="source-footer">
-      <a href="https://github.com/TQSY114514/tqsy" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 16 16" width="13" height="13"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
-        <span>Open-source on GitHub</span>
-      </a>
-    </footer>
-  </main>
-
-  <aside class="player-card vp-glass" id="playerCard" aria-label="背景音乐播放器">
-    <div class="player-upper">
-      <img src={globalIcon} class="album-cover" alt="Miku Cover" width="44" height="44" decoding="async">
-      <div class="song-info">
-        <div class="song-name">橙交差点</div>
-        <div class="song-artist">初音ミク</div>
       </div>
-      <button class="play-pause" id="playBtn" aria-label="播放或暂停背景音乐">
-        <svg id="icon-play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        <svg id="icon-pause" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-      </button>
     </div>
-    <div class="player-progress-zone">
-      <div class="progress-bar-bg" id="progressContainer">
-        <div class="progress-bar-fill" id="progressFill"></div>
-      </div>
-      <input type="range" id="progressSlider" class="progress-slider" min="0" max="100" value="0" step="0.1" aria-label="音乐进度调整">
-      <div class="player-time-labels"><span id="timeCurrent">00:00</span><span id="timeTotal">00:00</span></div>
-    </div>
-    <audio id="mainAudio" loop preload="metadata"><source src="https://videotourl.com/audio/1775904309738-ed28bd2b-7261-4bb9-8cab-1ed6c1b5b0c9.mp3" type="audio/mpeg"></audio>
-  </aside>
+  </section>
+</BaseLayout>
 
-  <address class="contact-panel" id="contactPanel">
-    <button class="email-chip vp-glass" data-user="tqishengyan" data-host="gmail.com">Loading...</button>
-    <button class="email-chip vp-glass" data-user="3635316905" data-host="qq.com">Loading...</button>
-    <button class="email-chip vp-glass" data-user="tianqishengyan_zhj" data-host="163.com">Loading...</button>
-    <button class="email-chip vp-glass" data-user="tianqishengyan_zhj" data-host="outlook.com">Loading...</button>
-  </address>
+<style>
+  /* Masthead */
+  .masthead {
+    padding: clamp(32px, 5.5vh, 60px) 0 clamp(48px, 8vh, 84px);
+  }
 
-  <script is:inline>
-    const phrases = ["> WEATHER HOLY SALT", "> MIDDLE SCHOOL, WRITES CODE", "> ELECTRON · REACT · TYPESCRIPT", "> OPEN SOURCE & SELF-HOSTING"];
-    const typeTarget = document.getElementById('typewriter');
-    let phraseIndex = 0; let charIndex = 0; let isDeleting = false;
-    const typeLoop = () => {
-      const current = phrases[phraseIndex];
-      if (isDeleting) { typeTarget.textContent = current.substring(0, charIndex - 1); charIndex--; } 
-      else { typeTarget.textContent = current.substring(0, charIndex + 1); charIndex++; }
-      let typeSpeed = isDeleting ? 40 : 100;
-      if (!isDeleting && charIndex === current.length) { typeSpeed = 2500; isDeleting = true; }
-      else if (isDeleting && charIndex === 0) { isDeleting = false; phraseIndex = (phraseIndex + 1) % phrases.length; typeSpeed = 500; }
-      setTimeout(typeLoop, typeSpeed);
-    };
-    if (typeTarget) typeLoop();
+  .masthead-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  .masthead-wordmark {
+    position: relative;
+    padding: clamp(26px, 5vh, 48px) 16px;
+    border-bottom: 1px solid var(--rule);
+    overflow: hidden;
+  }
 
-    const particleCanvas = document.getElementById('particleCanvas');
-    if (particleCanvas && !prefersReducedMotion) {
-      const ctx = particleCanvas.getContext('2d');
-      const getParticleCount = (w) => w > 768 ? 85 : 30;
-      const RADIUS = 2.4; const DIAMETER = RADIUS * 2; const CONNECT_DISTANCE = 145; const BASE_SPEED = 34; 
-      const CONNECT_DISTANCE_SQ = CONNECT_DISTANCE * CONNECT_DISTANCE;
-      const MOUSE_RADIUS = 120; const MOUSE_FORCE = 400;  
+  .crop-mark {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+  }
 
-      let width = 0; let height = 0; let dpr = 1;
-      let particles = []; let rafId = null; let lastTime = performance.now();
-      
-      let mouse = { x: -1000, y: -1000 };
-      window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-      window.addEventListener('mouseout', () => { mouse.x = -1000; mouse.y = -1000; });
+  .crop-tl {
+    top: 8px;
+    left: 0;
+    border-top: 1px solid var(--rule-strong);
+    border-left: 1px solid var(--rule-strong);
+  }
 
-      // ✨ 缓存粒子颜色，仅在初始化与系统深浅色切换时更新，避免 rAF 每帧读取 getComputedStyle
-      let cachedParticleColor = 'rgba(120, 120, 128, 0.3)';
-      const updateParticleColor = () => {
-        cachedParticleColor = getComputedStyle(document.documentElement).getPropertyValue('--particle-theme').trim() || 'rgba(120, 120, 128, 0.3)';
-      };
-      updateParticleColor();
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateParticleColor);
+  .crop-tr {
+    top: 8px;
+    right: 0;
+    border-top: 1px solid var(--rule-strong);
+    border-right: 1px solid var(--rule-strong);
+  }
 
-      const resizeParticles = () => {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth; height = window.innerHeight;
-        particleCanvas.width = Math.floor(width * dpr);
-        particleCanvas.height = Math.floor(height * dpr);
-        particleCanvas.style.width = `${width}px`;
-        particleCanvas.style.height = `${height}px`;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  .crop-bl {
+    bottom: 8px;
+    left: 0;
+    border-bottom: 1px solid var(--rule-strong);
+    border-left: 1px solid var(--rule-strong);
+  }
 
-        const targetCount = getParticleCount(width);
-        if (particles.length === 0) {
-          particles = Array.from({ length: targetCount }, () => {
-            const angle = Math.random() * Math.PI * 2;
-            return { x: RADIUS + Math.random() * (width - DIAMETER), y: RADIUS + Math.random() * (height - DIAMETER), vx: Math.cos(angle) * BASE_SPEED, vy: Math.sin(angle) * BASE_SPEED };
-          });
-        } else if (particles.length < targetCount) {
-          const newParticles = Array.from({ length: targetCount - particles.length }, () => {
-            const angle = Math.random() * Math.PI * 2;
-            return { x: RADIUS + Math.random() * (width - DIAMETER), y: RADIUS + Math.random() * (height - DIAMETER), vx: Math.cos(angle) * BASE_SPEED, vy: Math.sin(angle) * BASE_SPEED };
-          });
-          particles = particles.concat(newParticles);
-        } else if (particles.length > targetCount) {
-          particles = particles.slice(0, targetCount);
-        }
-      };
+  .crop-br {
+    bottom: 8px;
+    right: 0;
+    border-bottom: 1px solid var(--rule-strong);
+    border-right: 1px solid var(--rule-strong);
+  }
 
-      const stepParticles = (now) => {
-        const dt = Math.min((now - lastTime) / 1000, 0.033);
-        lastTime = now;
-        ctx.clearRect(0, 0, width, height);
+  .masthead-scanline {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 3px,
+      rgba(57, 197, 187, 0.11) 3px,
+      rgba(57, 197, 187, 0.11) 4px
+    );
+    transition: opacity 0.28s var(--ease);
+  }
 
-        for (const particle of particles) {
-          const dx = particle.x - mouse.x; const dy = particle.y - mouse.y; const dist = Math.hypot(dx, dy);
-          if (dist < MOUSE_RADIUS && dist > 0) {
-            const force = (MOUSE_RADIUS - dist) / MOUSE_RADIUS; 
-            particle.vx += (dx / dist) * force * MOUSE_FORCE * dt; particle.vy += (dy / dist) * force * MOUSE_FORCE * dt;
-          }
-          particle.x += particle.vx * dt; particle.y += particle.vy * dt;
-          if (particle.x <= RADIUS) { particle.x = RADIUS; particle.vx *= -1; } else if (particle.x >= width - RADIUS) { particle.x = width - RADIUS; particle.vx *= -1; }
-          if (particle.y <= RADIUS) { particle.y = RADIUS; particle.vy *= -1; } else if (particle.y >= height - RADIUS) { particle.y = height - RADIUS; particle.vy *= -1; }
+  .masthead-wordmark.is-armed .masthead-scanline {
+    opacity: 1;
+  }
 
-          const currentSpeed = Math.hypot(particle.vx, particle.vy);
-          if (currentSpeed > 0) {
-            const newSpeed = currentSpeed + (BASE_SPEED - currentSpeed) * 0.05;
-            particle.vx = (particle.vx / currentSpeed) * newSpeed; particle.vy = (particle.vy / currentSpeed) * newSpeed;
-          }
-        }
+  .masthead-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--accent) 25%,
+      var(--accent) 75%,
+      transparent 100%
+    );
+    transform: translate3d(0, var(--beam-y, 50%), 0);
+    transition: opacity 0.22s var(--ease);
+  }
 
-        for (let i = 0; i < particles.length; i++) {
-          for (let j = i + 1; j < particles.length; j++) {
-            const a = particles[i]; const b = particles[j];
-            const dx = a.x - b.x; const dy = a.y - b.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq < CONNECT_DISTANCE_SQ) {
-              const dist = Math.sqrt(distSq);
-              const strength = 1 - dist / CONNECT_DISTANCE;
-              ctx.globalAlpha = strength * 0.75; ctx.strokeStyle = cachedParticleColor; ctx.lineWidth = Math.min(DIAMETER, 1.4 * strength);
-              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-            }
-          }
-        }
+  .masthead-wordmark.is-armed .masthead-beam {
+    opacity: 0.55;
+  }
 
-        ctx.globalAlpha = 1; ctx.fillStyle = cachedParticleColor;
-        for (const particle of particles) { ctx.beginPath(); ctx.arc(particle.x, particle.y, RADIUS, 0, Math.PI * 2); ctx.fill(); }
-        rafId = requestAnimationFrame(stepParticles);
-      };
+  .masthead-title {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    font-size: clamp(4.2rem, 12vw, 8.8rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    color: var(--text);
+    user-select: none;
+  }
 
-      resizeParticles();
-      
-      let resizeTimeout;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(resizeParticles, 150);
-      }, { passive: true });
-      
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) { cancelAnimationFrame(rafId); } else { lastTime = performance.now(); rafId = requestAnimationFrame(stepParticles); }
-      });
-      rafId = requestAnimationFrame(stepParticles);
+  .wm-char {
+    display: inline-block;
+    will-change: transform, text-shadow;
+    transition:
+      transform 0.35s var(--ease),
+      text-shadow 0.25s var(--ease);
+  }
+
+  .masthead-wordmark.is-armed .wm-char {
+    transition:
+      transform 0.08s linear,
+      text-shadow 0.12s linear;
+  }
+
+  .masthead-sub {
+    padding-top: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: 28px;
+    align-items: end;
+  }
+
+  .masthead-bio-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .masthead-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius);
+    object-fit: cover;
+    border: 1px solid var(--rule-strong);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .masthead-lead {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .masthead-bio {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    max-width: 500px;
+  }
+
+  .masthead-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* SEC.01 About */
+  .about-intro {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    max-width: 650px;
+    margin-bottom: 28px;
+  }
+
+  .facts-ledger {
+    border-top: 1px solid var(--rule);
+  }
+
+  .fact-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+
+  .fact-label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .fact-value {
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  /* SEC.02 Projects */
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .filter-tab {
+    position: relative;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s var(--ease);
+  }
+
+  .filter-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -17px;
+    height: 1.5px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.22s var(--ease);
+  }
+
+  .filter-tab:hover,
+  .filter-tab.is-active {
+    color: var(--text);
+  }
+
+  .filter-tab.is-active {
+    color: var(--accent);
+  }
+
+  .filter-tab.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .flagship-split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    background-color: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .flagship-split[hidden],
+  .tracklist[hidden],
+  .project-card[hidden] {
+    display: none;
+  }
+
+  .flagship-item {
+    position: relative;
+    background-color: var(--bg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: background-color 0.22s var(--ease);
+  }
+
+  .flagship-item .crop-tl {
+    top: 8px;
+    left: 8px;
+  }
+
+  .flagship-item .crop-br {
+    bottom: 8px;
+    right: 8px;
+  }
+
+  @media (hover: hover) {
+    .flagship-item:hover {
+      background-color: var(--surface-hover);
+    }
+  }
+
+  .flagship-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .flagship-telemetry {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .item-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .item-index {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .meta-rev {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .star-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+  }
+
+  .star-count svg {
+    width: 12px;
+    height: 12px;
+    fill: var(--accent);
+  }
+
+  .flagship-name {
+    font-size: 1.24rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .flagship-summary {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.72;
+  }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    background-color: var(--surface);
+    border-radius: var(--radius);
+  }
+
+  .spec-cell dt {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .spec-cell dd {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text);
+  }
+
+  .flagship-foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .stack-inline {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .item-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Tracklist Ledger */
+  .tracklist {
+    border-top: 1px solid var(--rule);
+  }
+
+  .track-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 12px;
+    border-bottom: 1px solid var(--rule);
+    border-left: 2px solid transparent;
+    transition:
+      background-color 0.2s var(--ease),
+      border-left-color 0.2s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .track-row:hover {
+      background-color: var(--surface-hover);
+      border-left-color: var(--accent);
+    }
+  }
+
+  .track-left {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .track-title-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .track-name {
+    font-size: 1.02rem;
+    font-weight: 650;
+    color: var(--text);
+  }
+
+  .track-cat {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .track-summary {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin-bottom: 8px;
+  }
+
+  .track-specs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+  }
+
+  .track-spec-chip {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    padding: 2px 6px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+  }
+
+  .spec-k {
+    color: var(--text-muted);
+  }
+
+  /* SEC.03 Index & Contact */
+  .index-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .index-col-head {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    padding-bottom: 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .index-list {
+    list-style: none;
+  }
+
+  .index-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    transition: color 0.18s var(--ease);
+  }
+
+  .index-link:hover {
+    color: var(--accent);
+  }
+
+  .index-link-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .index-link-left svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .index-arrow {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+    opacity: 0.55;
+  }
+
+  .mailbox-block {
+    padding-top: 26px;
+    min-width: 0;
+  }
+
+  .mailbox-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .mailbox-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .mailbox-hint {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .email-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .email-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 11px 13px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+  }
+
+  .email-cell:hover {
+    border-color: var(--rule-strong);
+    background-color: var(--surface-hover);
+  }
+
+  .email-cell.is-copied {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .email-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .email-addr {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .email-cell.is-copied .email-addr {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .email-icon {
+    width: 13px;
+    height: 13px;
+    fill: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .email-cell.is-copied .email-icon {
+    fill: var(--accent);
+  }
+
+  @media (max-width: 820px) {
+    .masthead-sub {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
     }
 
-    const items = document.querySelectorAll('.nav-item, .category-title');
-    const itemsArray = Array.from(items); 
-    let staggerDelay = 0; let resetTimer = null;
-    const observer = new IntersectionObserver((entries) => {
-      const visibleEntries = entries.filter(entry => entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight);
-      if (visibleEntries.length === 0) return;
-      visibleEntries.sort((a, b) => itemsArray.indexOf(a.target) - itemsArray.indexOf(b.target));
-      visibleEntries.forEach((entry) => {
-        if (!entry.target.classList.contains('show')) {
-          if (prefersReducedMotion) entry.target.classList.add('show');
-          else { setTimeout(() => { entry.target.classList.add('show'); }, staggerDelay); staggerDelay += 80; }
-          observer.unobserve(entry.target);
-        }
-      });
-      if (!prefersReducedMotion) { clearTimeout(resetTimer); resetTimer = setTimeout(() => { staggerDelay = 0; }, 300); }
-    }, { threshold: 0, rootMargin: "0px 0px -50px 0px" });
-    items.forEach(item => observer.observe(item));
-
-    const audio = document.getElementById('mainAudio');
-    const playBtn = document.getElementById('playBtn');
-    const playerCard = document.getElementById('playerCard');
-    const progressFill = document.getElementById('progressFill');
-    const progressSlider = document.getElementById('progressSlider');
-    const timeCurrent = document.getElementById('timeCurrent');
-    const timeTotal = document.getElementById('timeTotal');
-    let audioRafId;
-
-    const formatTime = (secs) => {
-      if (isNaN(secs) || !isFinite(secs)) return "00:00";
-      return `${Math.floor(secs / 60).toString().padStart(2, '0')}:${Math.floor(secs % 60).toString().padStart(2, '0')}`;
-    };
-
-    const updateAudioProgress = () => {
-      if (!audio.paused && audio.duration) {
-        const percent = (audio.currentTime / audio.duration) * 100;
-        progressFill.style.width = `${percent}%`;
-        progressSlider.value = percent;
-        timeCurrent.textContent = formatTime(audio.currentTime);
-      }
-      audioRafId = requestAnimationFrame(updateAudioProgress);
-    };
-
-    const setupMediaSession = () => {
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: '橙交差点', artist: '初音ミク', album: 'Miku Symphony', artwork: [{ src: 'https://files.catbox.moe/vui2ub.jpg', sizes: '512x512', type: 'image/jpeg' }] });
-        navigator.mediaSession.setActionHandler('play', () => { if (audio.paused) playBtn.click(); });
-        navigator.mediaSession.setActionHandler('pause', () => { if (!audio.paused) playBtn.click(); });
-      }
-    };
-
-    playBtn.onclick = (e) => {
-      e.stopPropagation();
-      if (audio.paused) {
-        audio.play().then(() => { setupMediaSession(); }).catch(() => console.warn('Audio play intercepted.'));
-        playerCard.classList.add('is-playing');
-        audioRafId = requestAnimationFrame(updateAudioProgress);
-      } else {
-        audio.pause(); playerCard.classList.remove('is-playing'); cancelAnimationFrame(audioRafId);
-      }
-    };
-
-    let metadataTimeout;
-    const initAudioDuration = () => {
-      clearTimeout(metadataTimeout);
-      if (audio.duration && !isNaN(audio.duration)) {
-        timeTotal.textContent = formatTime(audio.duration);
-        const savedTime = localStorage.getItem('tqsy:v1:audioTime');
-        if (savedTime && !isNaN(savedTime)) {
-          audio.currentTime = parseFloat(savedTime);
-          timeCurrent.textContent = formatTime(audio.currentTime);
-          progressFill.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
-          progressSlider.value = (audio.currentTime / audio.duration) * 100;
-        }
-      }
-    };
-    
-    audio.addEventListener('timeupdate', () => {
-      if (audio.currentTime > 0) localStorage.setItem('tqsy:v1:audioTime', audio.currentTime);
-    });
-
-    if (audio.readyState >= 1) {
-      initAudioDuration();
-    } else {
-      audio.addEventListener('loadedmetadata', initAudioDuration);
-      metadataTimeout = setTimeout(() => { timeTotal.textContent = "00:00"; }, 3000);
+    .masthead-actions {
+      justify-content: flex-start;
     }
 
-    progressSlider.addEventListener('input', (e) => {
-      if (!audio.duration) return;
-      const val = parseFloat(e.target.value);
-      audio.currentTime = (val / 100) * audio.duration;
-      progressFill.style.width = `${val}%`;
-      timeCurrent.textContent = formatTime(audio.currentTime);
-    });
+    .index-columns {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+  }
 
-    window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.altKey || e.metaKey) return;
-      if (['A', 'BUTTON', 'INPUT'].includes(document.activeElement?.tagName)) return;
-      
-      switch (e.code) {
-        case 'Space':
-          e.preventDefault();
-          playBtn.click();
-          break;
-        case 'ArrowRight':
-          e.preventDefault();
-          if (audio.duration) {
-            audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
-            if (audio.paused) {
-               const percent = (audio.currentTime / audio.duration) * 100;
-               progressFill.style.width = `${percent}%`;
-               progressSlider.value = percent;
-               timeCurrent.textContent = formatTime(audio.currentTime);
+  @media (max-width: 680px) {
+    .fact-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+
+    .track-left {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    .track-row {
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 8px;
+    }
+
+    .email-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .email-addr {
+      font-size: 0.74rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .masthead-scanline,
+    .masthead-beam {
+      display: none;
+    }
+
+    .wm-char {
+      transform: none !important;
+      text-shadow: none !important;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    // Interactive Masthead Instrument (single memorable interaction)
+    const wordmark = document.getElementById("mastheadWordmark");
+    const chars = Array.from(document.querySelectorAll("#mastheadInstrument .wm-char"));
+    const canAnimateInstrument =
+      window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (wordmark && chars.length > 0 && canAnimateInstrument) {
+      wordmark.addEventListener(
+        "pointermove",
+        (e) => {
+          if (e.pointerType === "touch") return;
+          wordmark.classList.add("is-armed");
+
+          const box = wordmark.getBoundingClientRect();
+          wordmark.style.setProperty("--beam-y", `${(e.clientY - box.top).toFixed(1)}px`);
+
+          chars.forEach((ch) => {
+            const rect = ch.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const dx = e.clientX - cx;
+            const dy = e.clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            const radius = 240;
+
+            if (dist < radius) {
+              const strength = 1 - dist / radius;
+              const shiftX = (-dx / (dist || 1)) * strength * 12;
+              const shiftY = (-dy / (dist || 1)) * strength * 8;
+              const skew = (dx / radius) * strength * -6;
+              const chroma = (strength * 3.5).toFixed(2);
+              ch.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) skewX(${skew.toFixed(1)}deg)`;
+              ch.style.textShadow = `-${chroma}px 0 rgba(57, 197, 187, 0.72), ${chroma}px 0 rgba(255, 85, 115, 0.48)`;
+            } else {
+              ch.style.transform = "";
+              ch.style.textShadow = "";
             }
-          }
-          break;
-        case 'ArrowLeft':
-          e.preventDefault();
-          if (audio.duration) {
-            audio.currentTime = Math.max(0, audio.currentTime - 5);
-            if (audio.paused) {
-               const percent = (audio.currentTime / audio.duration) * 100;
-               progressFill.style.width = `${percent}%`;
-               progressSlider.value = percent;
-               timeCurrent.textContent = formatTime(audio.currentTime);
-            }
-          }
-          break;
-      }
-    });
+          });
+        },
+        { passive: true }
+      );
 
-    const emailChips = document.querySelectorAll('.email-chip');
-    emailChips.forEach(chip => {
-      const realEmail = `${chip.getAttribute('data-user')}@${chip.getAttribute('data-host')}`;
-      chip.textContent = realEmail;
-      chip.setAttribute('data-ready', 'true');
-      
-      let isCopying = false;
-      chip.onclick = (e) => { 
-        e.preventDefault(); 
-        if(isCopying) return;
-        if (navigator.vibrate) navigator.vibrate(30);
-
-        navigator.clipboard.writeText(realEmail).then(() => {
-          isCopying = true;
-          const originalText = chip.textContent;
-          chip.innerHTML = `<span style="color: var(--miku-green); font-weight: bold;">✨ 复制成功</span>`;
-          setTimeout(() => { chip.textContent = originalText; isCopying = false; }, 2000);
-        }).catch(err => {
-          window.location.href = `mailto:${realEmail}`; 
+      wordmark.addEventListener("pointerleave", () => {
+        wordmark.classList.remove("is-armed");
+        chars.forEach((ch) => {
+          ch.style.transform = "";
+          ch.style.textShadow = "";
         });
-      };
+      });
+    }
+
+    // Project filter
+    const filterButtons = document.querySelectorAll(".filter-tab");
+    const projectCards = document.querySelectorAll(".project-card");
+    const featuredGrid = document.getElementById("featuredProjectsGrid");
+    const secondaryGrid = document.getElementById("secondaryProjectsGrid");
+
+    const applyFilter = (category) => {
+      filterButtons.forEach((btn) => {
+        const active = btn.getAttribute("data-filter") === category;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+
+      projectCards.forEach((card) => {
+        const match = category === "all" || card.getAttribute("data-category") === category;
+        card.hidden = !match;
+        if (match) card.classList.add("is-visible");
+      });
+
+      if (featuredGrid) {
+        featuredGrid.hidden =
+          featuredGrid.querySelectorAll(".project-card:not([hidden])").length === 0;
+      }
+
+      if (secondaryGrid) {
+        secondaryGrid.hidden =
+          secondaryGrid.querySelectorAll(".project-card:not([hidden])").length === 0;
+      }
+    };
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyFilter(btn.getAttribute("data-filter") || "all");
+      });
     });
 
-    const updateScrollProgress = () => {
-      const maxScroll = document.body.offsetHeight - window.innerHeight;
-      if (maxScroll <= 0) {
-        emailChips.forEach(chip => { chip.style.setProperty('--chip-x', '0px'); chip.style.setProperty('--chip-op', '1'); });
-        document.body.classList.add('is-bottom'); return;
-      }
-      const triggerZone = 250;
-      let progress = Math.max(0, Math.min(1, (window.scrollY - (maxScroll - triggerZone)) / triggerZone));
-      document.body.classList.toggle('is-bottom', progress > 0);
+    // Email decode & copy
+    const emailCells = document.querySelectorAll("#emailGrid .email-cell");
+    emailCells.forEach((cell) => {
+      const user = cell.getAttribute("data-user");
+      const host = cell.getAttribute("data-host");
+      const addrEl = cell.querySelector(".email-addr");
+      const iconUse = cell.querySelector(".email-icon use");
+      if (!user || !host || !addrEl) return;
 
-      emailChips.forEach((chip, index) => {
-        if (prefersReducedMotion) { chip.style.setProperty('--chip-x', '0px'); chip.style.setProperty('--chip-op', '1'); return; }
-        const easeOut = 1 - Math.pow(1 - Math.max(0, Math.min(1, Math.max(0, progress - index * 0.15) / 0.55)), 2);
-        chip.style.setProperty('--chip-x', `${40 * (1 - easeOut)}px`); chip.style.setProperty('--chip-op', easeOut);
+      const fullAddress = `${user}@${host}`;
+      addrEl.textContent = fullAddress;
+
+      let resetTimer = null;
+      cell.addEventListener("click", () => {
+        if (navigator.vibrate) navigator.vibrate(25);
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(fullAddress)
+            .then(() => {
+              cell.classList.add("is-copied");
+              addrEl.textContent = "已复制 ✓";
+              if (iconUse) iconUse.setAttribute("href", "#icon-check");
+              clearTimeout(resetTimer);
+              resetTimer = setTimeout(() => {
+                cell.classList.remove("is-copied");
+                addrEl.textContent = fullAddress;
+                if (iconUse) iconUse.setAttribute("href", "#icon-copy");
+              }, 1800);
+            })
+            .catch(() => {
+              window.location.href = `mailto:${fullAddress}`;
+            });
+        } else {
+          window.location.href = `mailto:${fullAddress}`;
+        }
       });
-    };
-    window.addEventListener('scroll', updateScrollProgress, { passive: true });
-    window.addEventListener('resize', updateScrollProgress, { passive: true });
-    updateScrollProgress(); 
-  </script>
-</body>
-</html>
+    });
+  })();
+</script>
