@@ -225,8 +225,8 @@ export const emails: EmailItem[] = [
 
 export const musicTrack = {
   title: "橙交差点",
-  artist: "初音ミク",
-  album: "Miku Symphony",
+  artist: "marasy feat. 初音ミク",
+  album: "空想メモライズ",
   cover: "/cover.jpg",
   src: "https://videotourl.com/audio/1775904309738-ed28bd2b-7261-4bb9-8cab-1ed6c1b5b0c9.mp3",
 } as const;
