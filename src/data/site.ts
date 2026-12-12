@@ -65,7 +65,7 @@ export const siteConfig = {
   description:
     "AI 工具重度用户；缺什么，就自己造。初三学生，写本地优先桌面工具、插件与程序化代码 PV；写代码之外，弹钢琴。",
   mastheadLeft: "TQSY-114514 · REV.2026",
-  mastheadStatus: "STATUS: 周一至周四离线 · 周末在线",
+  mastheadRight: "天气圣盐 / WEATHER HOLY SALT",
   heroLead: "AI 工具重度用户；缺什么，就自己造。",
   heroBio: "初三学生。写本地优先的桌面工具、插件与程序化代码 PV；写代码之外，弹钢琴。",
   keywords:

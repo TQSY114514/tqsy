@@ -3,7 +3,7 @@
 
 <script is:inline>
   (() => {
-    const finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const finePointerMq = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
     const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const ring = document.getElementById("cursor-ring");
@@ -21,8 +21,8 @@
     let vy = 0;
 
     // Damped spring physics (inspired by springy-cursor)
-    const STIFFNESS = 0.14;
-    const DAMPING = 0.74;
+    const STIFFNESS = 0.16;
+    const DAMPING = 0.72;
     const INTERACTIVE_SELECTOR =
       'a, button, summary, [role="button"], input[type="range"], [data-cursor="interactive"]';
     const TEXT_INPUT_SELECTOR =
@@ -103,11 +103,20 @@
       }
     };
 
+    const hideCursor = () => {
+      visible = false;
+      ring.classList.remove("is-visible", "is-pressed");
+      dot.classList.remove("is-visible");
+    };
+
     window.addEventListener(
       "pointermove",
       (e) => {
         if (!enabled) return;
-        if (e.pointerType && e.pointerType !== "mouse") return;
+        if (e.pointerType === "touch") {
+          hideCursor();
+          return;
+        }
 
         targetX = e.clientX;
         targetY = e.clientY;
@@ -134,7 +143,11 @@
     window.addEventListener(
       "pointerdown",
       (e) => {
-        if (!enabled || (e.pointerType && e.pointerType !== "mouse")) return;
+        if (!enabled) return;
+        if (e.pointerType === "touch") {
+          hideCursor();
+          return;
+        }
         ring.classList.add("is-pressed");
       },
       { passive: true }
@@ -147,12 +160,6 @@
       },
       { passive: true }
     );
-
-    const hideCursor = () => {
-      visible = false;
-      ring.classList.remove("is-visible", "is-pressed");
-      dot.classList.remove("is-visible");
-    };
 
     document.documentElement.addEventListener("mouseleave", hideCursor);
     window.addEventListener("blur", hideCursor);

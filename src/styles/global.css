@@ -292,7 +292,7 @@ html.has-reveal .reveal.is-visible {
   will-change: transform, width, height, opacity;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) and (any-pointer: fine) {
   html.has-custom-cursor,
   html.has-custom-cursor * {
     cursor: none !important;

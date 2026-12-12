@@ -56,10 +56,7 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
     <div class="container">
       <div class="masthead-meta">
         <span class="meta-serial">{siteConfig.mastheadLeft}</span>
-        <span class="meta-status">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>{siteConfig.mastheadStatus}</span>
-        </span>
+        <span>{siteConfig.mastheadRight}</span>
       </div>
 
       <div class="masthead-wordmark" id="mastheadWordmark">
@@ -68,6 +65,7 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
         <span class="crop-mark crop-bl" aria-hidden="true"></span>
         <span class="crop-mark crop-br" aria-hidden="true"></span>
         <div class="masthead-scanline" aria-hidden="true"></div>
+        <div class="masthead-beam" aria-hidden="true"></div>
         <h1 class="masthead-title" id="mastheadInstrument" data-cursor="blend" aria-label="TQSY">
           {
             wordmarkChars.map((ch) => (
@@ -404,21 +402,6 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
     color: var(--text-muted);
   }
 
-  .meta-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--text-secondary);
-  }
-
-  .status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--accent);
-    flex-shrink: 0;
-  }
-
   .masthead-wordmark {
     position: relative;
     padding: clamp(26px, 5vh, 48px) 16px;
@@ -470,14 +453,37 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
       to bottom,
       transparent 0px,
       transparent 3px,
-      rgba(57, 197, 187, 0.045) 3px,
-      rgba(57, 197, 187, 0.045) 4px
+      rgba(57, 197, 187, 0.11) 3px,
+      rgba(57, 197, 187, 0.11) 4px
     );
     transition: opacity 0.28s var(--ease);
   }
 
   .masthead-wordmark.is-armed .masthead-scanline {
     opacity: 1;
+  }
+
+  .masthead-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--accent) 25%,
+      var(--accent) 75%,
+      transparent 100%
+    );
+    transform: translate3d(0, var(--beam-y, 50%), 0);
+    transition: opacity 0.22s var(--ease);
+  }
+
+  .masthead-wordmark.is-armed .masthead-beam {
+    opacity: 0.55;
   }
 
   .masthead-title {
@@ -1121,7 +1127,8 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .masthead-scanline {
+    .masthead-scanline,
+    .masthead-beam {
       display: none;
     }
 
@@ -1138,15 +1145,18 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
     const wordmark = document.getElementById("mastheadWordmark");
     const chars = Array.from(document.querySelectorAll("#mastheadInstrument .wm-char"));
     const canAnimateInstrument =
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (wordmark && chars.length > 0 && canAnimateInstrument) {
       wordmark.addEventListener(
         "pointermove",
         (e) => {
-          if (e.pointerType && e.pointerType !== "mouse") return;
+          if (e.pointerType === "touch") return;
           wordmark.classList.add("is-armed");
+
+          const box = wordmark.getBoundingClientRect();
+          wordmark.style.setProperty("--beam-y", `${(e.clientY - box.top).toFixed(1)}px`);
 
           chars.forEach((ch) => {
             const rect = ch.getBoundingClientRect();
@@ -1155,16 +1165,16 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
             const dx = e.clientX - cx;
             const dy = e.clientY - cy;
             const dist = Math.hypot(dx, dy);
-            const radius = 200;
+            const radius = 240;
 
             if (dist < radius) {
               const strength = 1 - dist / radius;
-              const shiftX = (-dx / (dist || 1)) * strength * 7;
-              const shiftY = (-dy / (dist || 1)) * strength * 5;
-              const skew = (dx / radius) * strength * -4;
-              const chroma = (strength * 2.4).toFixed(2);
+              const shiftX = (-dx / (dist || 1)) * strength * 12;
+              const shiftY = (-dy / (dist || 1)) * strength * 8;
+              const skew = (dx / radius) * strength * -6;
+              const chroma = (strength * 3.5).toFixed(2);
               ch.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) skewX(${skew.toFixed(1)}deg)`;
-              ch.style.textShadow = `-${chroma}px 0 rgba(57, 197, 187, 0.55), ${chroma}px 0 rgba(255, 85, 115, 0.32)`;
+              ch.style.textShadow = `-${chroma}px 0 rgba(57, 197, 187, 0.72), ${chroma}px 0 rgba(255, 85, 115, 0.48)`;
             } else {
               ch.style.transform = "";
               ch.style.textShadow = "";
