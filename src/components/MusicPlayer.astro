@@ -428,7 +428,7 @@ import { musicTrack } from "../data/site";
             title: musicTrack.title,
             artist: musicTrack.artist,
             album: musicTrack.album,
-            artwork: [{ src: musicTrack.cover, sizes: "512x512", type: "image/jpeg" }],
+            artwork: [{ src: new URL(musicTrack.cover, window.location.origin).toString(), sizes: "640x640", type: "image/jpeg" }],
           });
           navigator.mediaSession.setActionHandler("play", () => {
             if (audio.paused) playBtn.click();

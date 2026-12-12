@@ -32,7 +32,7 @@ const jsonLd = {
     name: siteConfig.handle,
     alternateName: [...siteConfig.altNames],
     description: siteConfig.description,
-    image: siteConfig.avatar,
+    image: new URL(siteConfig.avatar, siteConfig.siteUrl).toString(),
     url: siteConfig.siteUrl,
     sameAs: sameAsLinks,
   },

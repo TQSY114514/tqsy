@@ -26,6 +26,7 @@ const {
 } = Astro.props;
 
 const canonicalUrl = new URL(currentPath, siteConfig.siteUrl).toString();
+const ogImageUrl = new URL(siteConfig.avatar, siteConfig.siteUrl).toString();
 ---
 
 <!doctype html>
@@ -64,7 +65,7 @@ const canonicalUrl = new URL(currentPath, siteConfig.siteUrl).toString();
     <meta name="keywords" content={siteConfig.keywords} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={siteConfig.avatar} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta property="og:type" content={ogType} />
     {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:site_name" content={siteConfig.title} />

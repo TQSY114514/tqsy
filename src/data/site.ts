@@ -53,7 +53,7 @@ export const siteConfig = {
   altNames: ["天气圣盐", "Weather Holy Salt", "tqishengyan"],
   siteUrl: "https://tqsy.pages.dev",
   repoUrl: "https://github.com/TQSY114514/tqsy",
-  avatar: "https://files.catbox.moe/vui2ub.jpg",
+  avatar: "/avatar.jpg",
   description:
     "AI 工具重度用户；缺什么，就自己造。初三学生，写本地优先桌面工具、插件与程序化代码 PV；写代码之外，弹钢琴。",
   mastheadLeft: "TQSY-114514 · REV.2026",
@@ -66,9 +66,8 @@ export const siteConfig = {
 
 export const aboutFacts: FactRow[] = [
   { label: "方向", value: "本地优先 AI 工作台、宿主扩展插件、程序化代码 PV" },
-  { label: "技术栈", value: "TypeScript · React · Electron · Python · SQLite · Canvas" },
-  { label: "平时", value: "钢琴 · 初音未来 · 明日方舟 / 终末地 · ACG" },
-  { label: "原则", value: "做减法 · 数据本地化 · 不造无需求的工具" },
+  { label: "技术栈", value: "主力 TypeScript · React · Electron · SQLite / 算法与脚本 C++ · Python" },
+  { label: "平时", value: "钢琴 · 初音未来 · ACG · 游戏（Project DIVA / 明日方舟 / 忍三等）" },
 ];
 
 export const projects: ProjectItem[] = [
@@ -201,7 +200,7 @@ export const navGroups: NavGroup[] = [
   {
     category: "02 / GAMING",
     items: [
-      { name: "Steam", url: "https://steamcommunity.com/profiles/76561199885694539/", icon: "steam" },
+      { name: "Steam", url: "https://steamcommunity.com/id/tqsy114514/", icon: "steam" },
       { name: "Epic Games", url: "https://store.epicgames.com/u/534df435083b40dbb61f5d929ed60353", icon: "epic" },
       { name: "Xbox", url: "https://www.xbox.com/en-SG/play/user/TQSY9851", icon: "xbox" },
     ],
@@ -228,6 +227,6 @@ export const musicTrack = {
   title: "橙交差点",
   artist: "初音ミク",
   album: "Miku Symphony",
-  cover: "https://files.catbox.moe/vui2ub.jpg",
+  cover: "/avatar.jpg",
   src: "https://videotourl.com/audio/1775904309738-ed28bd2b-7261-4bb9-8cab-1ed6c1b5b0c9.mp3",
 } as const;
