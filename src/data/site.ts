@@ -30,14 +30,6 @@ export interface ProjectItem {
   demoLabel?: string;
 }
 
-export interface HonorItem {
-  id: string;
-  period: string;
-  event: string;
-  award: string;
-  note?: string;
-}
-
 export interface NavLinkItem {
   name: string;
   url: string;
@@ -195,43 +187,6 @@ export const projects: ProjectItem[] = [
     repoUrl: "https://github.com/TQSY114514/baidu-search-plugin",
   },
 ];
-
-// 如需新增 CSP-J / GESP 等奖项，按以下格式追加即可：
-// {
-//   id: "csp-j-2025",
-//   period: "2025",
-//   event: "CCF CSP-J 非专业级软件能力认证",
-//   award: "入门级 · ...",
-// }
-export const honors: HonorItem[] = [
-  {
-    id: "lanqiao-15",
-    period: "2024.08",
-    event: "第十五届蓝桥杯全国软件和信息技术专业人才大赛青少年省赛",
-    award: "Python 中级创意编程组 · 优秀奖",
-  },
-  {
-    id: "ycl-python-7",
-    period: "2024.04",
-    event: "YCL 青少年人工智能编程水平测试",
-    award: "Python 七级",
-    note: "2022 四级 → 2023 六级 → 2024 七级",
-  },
-  {
-    id: "noc-2024",
-    period: "2023–2024",
-    event: "NOC 全国中小学信息技术创新与实践大赛",
-    award: "AI 创新编程 · 复赛二等奖",
-  },
-  {
-    id: "noc-2023",
-    period: "2022–2023",
-    event: "NOC 全国中小学信息技术创新与实践大赛",
-    award: "创新思维编程 · 复赛三等奖",
-  },
-];
-
-export const honorsNote = "另有 CSP-J、GESP 等市级及以上获奖记录，后续陆续补全。";
 
 export const navGroups: NavGroup[] = [
   {

@@ -116,8 +116,8 @@ import { musicTrack } from "../data/site";
     top: -1px;
     left: 0;
     right: 0;
-    height: 2px;
-    background-color: var(--rule);
+    height: 3px;
+    background-color: var(--rule-strong);
   }
 
   .deck-progress-fill {
@@ -142,14 +142,36 @@ import { musicTrack } from "../data/site";
 
   .deck-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 0;
-    height: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    transition:
+      width 0.16s var(--ease),
+      height 0.16s var(--ease);
+  }
+
+  .audio-deck:hover .deck-slider::-webkit-slider-thumb,
+  .deck-slider:focus-visible::-webkit-slider-thumb {
+    width: 7px;
+    height: 7px;
   }
 
   .deck-slider::-moz-range-thumb {
-    width: 0;
-    height: 0;
+    width: 4px;
+    height: 4px;
     border: none;
+    border-radius: 50%;
+    background-color: var(--accent);
+    transition:
+      width 0.16s var(--ease),
+      height 0.16s var(--ease);
+  }
+
+  .audio-deck:hover .deck-slider::-moz-range-thumb,
+  .deck-slider:focus-visible::-moz-range-thumb {
+    width: 7px;
+    height: 7px;
   }
 
   .deck-row {

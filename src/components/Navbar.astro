@@ -9,7 +9,6 @@ const isHome = currentPath === "/";
 const navItems = [
   { label: "简介", href: "/#about", section: "about" },
   { label: "作品", href: "/#projects", section: "projects" },
-  { label: "荣誉", href: "/#honors", section: "honors" },
   { label: "索引", href: "/#links", section: "links" },
 ];
 ---
@@ -321,7 +320,7 @@ const navItems = [
     });
 
     if (isHome) {
-      const sections = ["about", "projects", "honors", "links"]
+      const sections = ["about", "projects", "links"]
         .map((id) => document.getElementById(id))
         .filter(Boolean);
       const links = document.querySelectorAll('.nav-link[data-nav-section], .mobile-nav-link[data-nav-section]');

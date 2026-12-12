@@ -4,8 +4,6 @@ import {
   siteConfig,
   aboutFacts,
   projects,
-  honors,
-  honorsNote,
   navGroups,
   emails,
 } from "../data/site";
@@ -122,7 +120,7 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
 
       <div class="margin-body reveal">
         <p class="about-intro">
-          比起找现成方案凑合，更习惯在遇到卡点时直接写个小工具或插件解决。从桌面端多模型工作台、宿主外观扩展到纯代码绘制的音乐 PV，把正在维护的仓库、核对过的参赛记录和常用入口收拢在这里。
+          比起找现成方案凑合，更习惯在遇到卡点时直接写个小工具或插件解决。从桌面端多模型工作台、宿主外观扩展到纯代码绘制的音乐 PV，把正在维护的仓库和常用入口收拢在这里。
         </p>
 
         <dl class="facts-ledger">
@@ -290,39 +288,11 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
     </div>
   </section>
 
-  <!-- SEC.03 Honors -->
-  <section id="honors" class="margin-section">
-    <div class="container margin-grid">
-      <div class="margin-rail reveal">
-        <span class="rail-index">SEC.03</span>
-        <h2 class="rail-title">荣誉</h2>
-      </div>
-
-      <div class="margin-body reveal">
-        <div class="honors-ledger">
-          {
-            honors.map((honor) => (
-              <div class="honor-row">
-                <span class="honor-period">{honor.period}</span>
-                <div class="honor-event-col">
-                  <span class="honor-event">{honor.event}</span>
-                  {honor.note && <span class="honor-subnote">{honor.note}</span>}
-                </div>
-                <span class="honor-award">{honor.award}</span>
-              </div>
-            ))
-          }
-        </div>
-        <p class="honors-footnote">{honorsNote}</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SEC.04 Index & Contact -->
+  <!-- SEC.03 Index & Contact -->
   <section id="links" class="margin-section">
     <div class="container margin-grid">
       <div class="margin-rail reveal">
-        <span class="rail-index">SEC.04</span>
+        <span class="rail-index">SEC.03</span>
         <h2 class="rail-title">索引</h2>
       </div>
 
@@ -876,58 +846,7 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
     color: var(--text-muted);
   }
 
-  /* SEC.03 Honors */
-  .honors-ledger {
-    border-top: 1px solid var(--rule);
-  }
-
-  .honor-row {
-    display: grid;
-    grid-template-columns: 96px minmax(0, 1.25fr) minmax(0, 0.95fr);
-    gap: 18px;
-    padding: 15px 0;
-    border-bottom: 1px solid var(--rule);
-    align-items: baseline;
-  }
-
-  .honor-period {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    color: var(--text-muted);
-  }
-
-  .honor-event-col {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-  }
-
-  .honor-event {
-    font-size: 0.92rem;
-    color: var(--text-secondary);
-  }
-
-  .honor-subnote {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--text-muted);
-  }
-
-  .honor-award {
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: var(--text);
-    text-align: right;
-  }
-
-  .honors-footnote {
-    margin-top: 16px;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-  }
-
-  /* SEC.04 Index & Contact */
+  /* SEC.03 Index & Contact */
   .index-columns {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1096,14 +1015,9 @@ const wordmarkChars = ["T", "Q", "S", "Y"];
   }
 
   @media (max-width: 680px) {
-    .fact-row,
-    .honor-row {
+    .fact-row {
       grid-template-columns: minmax(0, 1fr);
       gap: 4px;
-    }
-
-    .honor-award {
-      text-align: left;
     }
 
     .track-left {
