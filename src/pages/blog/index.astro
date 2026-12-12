@@ -25,7 +25,7 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
       {
         allTags.length > 0 && (
           <div class="tag-tabs" role="group" aria-label="按标签筛选文章">
-            <button type="button" class="filter-tab is-active" data-tag="all" aria-pressed="true">
+            <button type="button" class="filter-tab is-active" data-tag-all="true" aria-pressed="true">
               全部 ({posts.length})
             </button>
             {allTags.map((tag) => (
@@ -47,7 +47,7 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
             <a
               href={`/blog/${post.id}`}
               class="post-row"
-              data-tags={post.data.tags.join(",")}
+              data-tags={JSON.stringify(post.data.tags)}
             >
               <time class="post-date" datetime={post.data.pubDate.toISOString()}>
                 {formatDate(post.data.pubDate)}
@@ -238,16 +238,22 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
 
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        const tag = btn.getAttribute("data-tag") || "all";
+        const isAll = btn.getAttribute("data-tag-all") === "true";
+        const tag = btn.getAttribute("data-tag");
+
         buttons.forEach((item) => {
-          const active = item.getAttribute("data-tag") === tag;
+          const active = item === btn;
           item.classList.toggle("is-active", active);
           item.setAttribute("aria-pressed", String(active));
         });
 
         rows.forEach((row) => {
-          const rowTags = (row.getAttribute("data-tags") || "").split(",").filter(Boolean);
-          row.hidden = tag !== "all" && !rowTags.includes(tag);
+          let rowTags = [];
+          try {
+            const parsed = JSON.parse(row.getAttribute("data-tags") || "[]");
+            if (Array.isArray(parsed)) rowTags = parsed;
+          } catch {}
+          row.hidden = !isAll && (!tag || !rowTags.includes(tag));
         });
       });
     });

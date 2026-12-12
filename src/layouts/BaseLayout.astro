@@ -12,6 +12,7 @@ interface Props {
   description?: string;
   currentPath?: string;
   ogType?: "website" | "article";
+  noindex?: boolean;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -20,6 +21,7 @@ const {
   description = siteConfig.description,
   currentPath = "/",
   ogType = "website",
+  noindex = false,
   jsonLd,
 } = Astro.props;
 
@@ -48,12 +50,13 @@ const canonicalUrl = new URL(currentPath, siteConfig.siteUrl).toString();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="preconnect" href="https://videotourl.com" crossorigin />
 
     <meta name="theme-color" content="#0a0a0b" />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" href={siteConfig.avatar} />
     <link rel="apple-touch-icon" href={siteConfig.avatar} />
 
@@ -63,7 +66,7 @@ const canonicalUrl = new URL(currentPath, siteConfig.siteUrl).toString();
     <meta property="og:description" content={description} />
     <meta property="og:image" content={siteConfig.avatar} />
     <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:site_name" content={siteConfig.title} />
     <meta property="og:locale" content="zh_CN" />
     <meta name="twitter:card" content="summary_large_image" />

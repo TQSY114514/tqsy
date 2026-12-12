@@ -321,6 +321,10 @@ import { musicTrack } from "../data/site";
     display: block;
   }
 
+  .audio-deck.is-error .deck-time {
+    color: #ff6b6b;
+  }
+
   @media (max-width: 640px) {
     .audio-deck {
       right: 14px;
@@ -369,6 +373,14 @@ import { musicTrack } from "../data/site";
     });
 
     let rafId = null;
+    let hasRestoredTime = false;
+
+    const saveAudioTime = (time) => {
+      if (!Number.isFinite(time) || time < 0) return;
+      try {
+        localStorage.setItem("tqsy:v1:audioTime", String(time));
+      } catch {}
+    };
 
     const formatTime = (secs) => {
       if (isNaN(secs) || !isFinite(secs)) return "00:00";
@@ -378,58 +390,89 @@ import { musicTrack } from "../data/site";
     };
 
     const syncProgressUI = () => {
-      if (!audio.duration) return;
-      const percent = (audio.currentTime / audio.duration) * 100;
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const percent = Math.min(100, Math.max(0, (audio.currentTime / audio.duration) * 100));
       progressFill.style.width = `${percent}%`;
       progressSlider.value = String(percent);
       timeCurrent.textContent = formatTime(audio.currentTime);
     };
 
-    const updateProgressLoop = () => {
-      if (!audio.paused && audio.duration) {
-        syncProgressUI();
-        rafId = requestAnimationFrame(updateProgressLoop);
-      } else {
+    const stopProgressLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
         rafId = null;
       }
     };
 
-    const setupMediaSession = () => {
-      if ("mediaSession" in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: musicTrack.title,
-          artist: musicTrack.artist,
-          album: musicTrack.album,
-          artwork: [{ src: musicTrack.cover, sizes: "512x512", type: "image/jpeg" }],
-        });
-        navigator.mediaSession.setActionHandler("play", () => {
-          if (audio.paused) playBtn.click();
-        });
-        navigator.mediaSession.setActionHandler("pause", () => {
-          if (!audio.paused) playBtn.click();
-        });
+    const updateProgressLoop = () => {
+      if (audio.paused) {
+        rafId = null;
+        return;
       }
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        syncProgressUI();
+      }
+      rafId = requestAnimationFrame(updateProgressLoop);
+    };
+
+    const startProgressLoop = () => {
+      if (rafId === null && !audio.paused) {
+        rafId = requestAnimationFrame(updateProgressLoop);
+      }
+    };
+
+    const setupMediaSession = () => {
+      try {
+        if ("mediaSession" in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: musicTrack.title,
+            artist: musicTrack.artist,
+            album: musicTrack.album,
+            artwork: [{ src: musicTrack.cover, sizes: "512x512", type: "image/jpeg" }],
+          });
+          navigator.mediaSession.setActionHandler("play", () => {
+            if (audio.paused) playBtn.click();
+          });
+          navigator.mediaSession.setActionHandler("pause", () => {
+            if (!audio.paused) playBtn.click();
+          });
+        }
+      } catch {}
+    };
+
+    const initDuration = () => {
+      if (hasRestoredTime || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      hasRestoredTime = true;
+      try {
+        const savedTime = localStorage.getItem("tqsy:v1:audioTime");
+        if (savedTime !== null && savedTime !== "" && !isNaN(Number(savedTime))) {
+          const clamped = Math.min(Math.max(0, parseFloat(savedTime)), audio.duration);
+          if (clamped > 0) {
+            audio.currentTime = clamped;
+          }
+          syncProgressUI();
+        }
+      } catch {}
     };
 
     const togglePlay = () => {
       if (audio.paused) {
-        audio
-          .play()
-          .then(() => {
-            setupMediaSession();
-            playerCard.classList.add("is-playing");
-            if (rafId === null) rafId = requestAnimationFrame(updateProgressLoop);
-          })
-          .catch(() => {
-            playerCard.classList.remove("is-playing");
+        playerCard.classList.remove("is-error");
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch((err) => {
+            if (err && err.name === "AbortError") return;
+            if (audio.paused) {
+              playerCard.classList.remove("is-playing");
+              playerCard.classList.add("is-error");
+              stopProgressLoop();
+              timeCurrent.textContent = "ERR";
+              playBtn.title = "播放失败，点击重试";
+            }
           });
+        }
       } else {
         audio.pause();
-        playerCard.classList.remove("is-playing");
-        if (rafId !== null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
       }
     };
 
@@ -438,41 +481,66 @@ import { musicTrack } from "../data/site";
       togglePlay();
     });
 
-    const initDuration = () => {
-      if (audio.duration && !isNaN(audio.duration)) {
-        try {
-          const savedTime = localStorage.getItem("tqsy:v1:audioTime");
-          if (savedTime && !isNaN(Number(savedTime))) {
-            const parsed = Math.min(parseFloat(savedTime), audio.duration);
-            if (parsed > 0) {
-              audio.currentTime = parsed;
-              syncProgressUI();
-            }
-          }
-        } catch {}
-      }
-    };
+    audio.addEventListener("play", () => {
+      playerCard.classList.remove("is-error");
+      playBtn.title = "播放 / 暂停 (M)";
+      playerCard.classList.add("is-playing");
+      setupMediaSession();
+      syncProgressUI();
+      startProgressLoop();
+    });
 
-    if (audio.readyState >= 1) {
-      initDuration();
-    } else {
-      audio.addEventListener("loadedmetadata", initDuration);
-    }
-
-    audio.addEventListener("timeupdate", () => {
-      if (audio.currentTime > 0) {
-        try {
-          localStorage.setItem("tqsy:v1:audioTime", String(audio.currentTime));
-        } catch {}
+    audio.addEventListener("pause", () => {
+      playerCard.classList.remove("is-playing");
+      stopProgressLoop();
+      if (hasRestoredTime || audio.currentTime > 0) {
+        saveAudioTime(audio.currentTime);
       }
     });
 
+    audio.addEventListener("error", () => {
+      playerCard.classList.remove("is-playing");
+      playerCard.classList.add("is-error");
+      stopProgressLoop();
+      timeCurrent.textContent = "ERR";
+      playBtn.title = "音频加载失败，点击重试";
+    });
+
+    const handleMetadata = () => {
+      initDuration();
+      syncProgressUI();
+      if (!audio.paused) startProgressLoop();
+    };
+
+    audio.addEventListener("loadedmetadata", handleMetadata);
+    audio.addEventListener("durationchange", handleMetadata);
+
+    if (audio.readyState >= 1) {
+      handleMetadata();
+    }
+
+    audio.addEventListener("timeupdate", () => {
+      syncProgressUI();
+      if (hasRestoredTime || audio.currentTime > 0) {
+        saveAudioTime(audio.currentTime);
+      }
+    });
+
+    audio.addEventListener("seeked", () => {
+      hasRestoredTime = true;
+      syncProgressUI();
+      saveAudioTime(audio.currentTime);
+    });
+
     progressSlider.addEventListener("input", (e) => {
-      if (!audio.duration) return;
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      hasRestoredTime = true;
       const val = parseFloat(e.target.value);
-      audio.currentTime = (val / 100) * audio.duration;
+      const nextTime = (val / 100) * audio.duration;
+      audio.currentTime = nextTime;
       progressFill.style.width = `${val}%`;
-      timeCurrent.textContent = formatTime(audio.currentTime);
+      timeCurrent.textContent = formatTime(nextTime);
+      saveAudioTime(nextTime);
     });
 
     window.addEventListener("keydown", (e) => {
@@ -489,15 +557,21 @@ import { musicTrack } from "../data/site";
         return;
       }
 
-      if (playerCard.contains(activeEl) && audio.duration) {
+      if (playerCard.contains(activeEl) && Number.isFinite(audio.duration) && audio.duration > 0) {
         if (e.code === "ArrowRight") {
           e.preventDefault();
-          audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+          hasRestoredTime = true;
+          const nextTime = Math.min(audio.duration, audio.currentTime + 5);
+          audio.currentTime = nextTime;
           syncProgressUI();
+          saveAudioTime(nextTime);
         } else if (e.code === "ArrowLeft") {
           e.preventDefault();
-          audio.currentTime = Math.max(0, audio.currentTime - 5);
+          hasRestoredTime = true;
+          const nextTime = Math.max(0, audio.currentTime - 5);
+          audio.currentTime = nextTime;
           syncProgressUI();
+          saveAudioTime(nextTime);
         }
       }
     });

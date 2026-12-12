@@ -263,6 +263,12 @@ const navItems = [
       display: inline-flex;
     }
   }
+
+  @media (min-width: 768px) {
+    .mobile-drawer {
+      display: none;
+    }
+  }
 </style>
 
 <script is:inline define:vars={{ isHome }}>
@@ -315,37 +321,52 @@ const navItems = [
       link.addEventListener("click", closeDrawer);
     });
 
+    const desktopMq = window.matchMedia("(min-width: 768px)");
+    desktopMq.addEventListener("change", (e) => {
+      if (e.matches) closeDrawer();
+    });
+
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeDrawer();
     });
 
-    if (isHome) {
+    const initScrollspy = () => {
       const sections = ["about", "projects", "links"]
         .map((id) => document.getElementById(id))
         .filter(Boolean);
-      const links = document.querySelectorAll('.nav-link[data-nav-section], .mobile-nav-link[data-nav-section]');
+      const links = document.querySelectorAll(
+        ".nav-link[data-nav-section], .mobile-nav-link[data-nav-section]"
+      );
 
-      if (sections.length > 0 && "IntersectionObserver" in window) {
-        const updateActive = (activeId) => {
-          links.forEach((link) => {
-            const target = link.getAttribute("data-nav-section");
-            link.classList.toggle("is-active", target === activeId);
-          });
-        };
+      if (sections.length === 0 || !("IntersectionObserver" in window)) return;
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            const visible = entries
-              .filter((entry) => entry.isIntersecting)
-              .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-            if (visible[0]?.target?.id) {
-              updateActive(visible[0].target.id);
-            }
-          },
-          { rootMargin: "-25% 0px -58% 0px", threshold: [0.05, 0.2, 0.5] }
-        );
+      const updateActive = (activeId) => {
+        links.forEach((link) => {
+          const target = link.getAttribute("data-nav-section");
+          link.classList.toggle("is-active", target === activeId);
+        });
+      };
 
-        sections.forEach((section) => observer.observe(section));
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible[0]?.target?.id) {
+            updateActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: "-25% 0px -58% 0px", threshold: [0.05, 0.2, 0.5] }
+      );
+
+      sections.forEach((section) => observer.observe(section));
+    };
+
+    if (isHome) {
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initScrollspy, { once: true });
+      } else {
+        initScrollspy();
       }
     }
   })();
