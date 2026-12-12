@@ -1,0 +1,164 @@
+<div id="cursor-ring" class="custom-cursor-ring" aria-hidden="true"></div>
+<div id="cursor-dot" class="custom-cursor-dot" aria-hidden="true"></div>
+
+<script is:inline>
+  (() => {
+    const finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const ring = document.getElementById("cursor-ring");
+    const dot = document.getElementById("cursor-dot");
+    if (!ring || !dot) return;
+
+    let enabled = false;
+    let visible = false;
+    let rafId = null;
+    let targetX = -100;
+    let targetY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let vx = 0;
+    let vy = 0;
+
+    // Damped spring physics (inspired by springy-cursor)
+    const STIFFNESS = 0.14;
+    const DAMPING = 0.74;
+    const INTERACTIVE_SELECTOR =
+      'a, button, summary, [role="button"], input[type="range"], [data-cursor="interactive"]';
+    const TEXT_INPUT_SELECTOR =
+      'input:not([type="range"]), textarea, select, [contenteditable="true"]';
+
+    const syncEnablement = () => {
+      enabled = finePointerMq.matches && !reducedMotionMq.matches;
+      document.documentElement.classList.toggle("has-custom-cursor", enabled);
+      if (!enabled) {
+        visible = false;
+        vx = 0;
+        vy = 0;
+        ring.classList.remove("is-visible", "is-hover", "is-blend", "is-pressed", "is-hidden");
+        dot.classList.remove("is-visible", "is-blend", "is-hidden");
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+    };
+
+    const tick = () => {
+      if (!enabled || document.hidden) {
+        rafId = null;
+        return;
+      }
+
+      const dx = targetX - ringX;
+      const dy = targetY - ringY;
+      vx = (vx + dx * STIFFNESS) * DAMPING;
+      vy = (vy + dy * STIFFNESS) * DAMPING;
+      ringX += vx;
+      ringY += vy;
+
+      ring.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0)`;
+
+      if (Math.hypot(dx, dy) > 0.15 || Math.hypot(vx, vy) > 0.08) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        ringX = targetX;
+        ringY = targetY;
+        vx = 0;
+        vy = 0;
+        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        rafId = null;
+      }
+    };
+
+    const updateTargetState = (target) => {
+      const el = target instanceof Element ? target : null;
+      if (!el) return;
+
+      if (el.closest(TEXT_INPUT_SELECTOR)) {
+        ring.classList.add("is-hidden");
+        dot.classList.add("is-hidden");
+        ring.classList.remove("is-hover", "is-blend");
+        dot.classList.remove("is-blend");
+        return;
+      }
+
+      ring.classList.remove("is-hidden");
+      dot.classList.remove("is-hidden");
+
+      if (el.closest('[data-cursor="blend"]')) {
+        ring.classList.add("is-blend");
+        ring.classList.remove("is-hover");
+        dot.classList.add("is-blend");
+        return;
+      }
+
+      dot.classList.remove("is-blend");
+      ring.classList.remove("is-blend");
+
+      if (el.closest(INTERACTIVE_SELECTOR)) {
+        ring.classList.add("is-hover");
+      } else {
+        ring.classList.remove("is-hover");
+      }
+    };
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!enabled) return;
+        if (e.pointerType && e.pointerType !== "mouse") return;
+
+        targetX = e.clientX;
+        targetY = e.clientY;
+
+        if (!visible) {
+          ringX = targetX;
+          ringY = targetY;
+          visible = true;
+          ring.classList.add("is-visible");
+          dot.classList.add("is-visible");
+          ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        }
+
+        dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+        updateTargetState(e.target);
+
+        if (rafId === null) {
+          rafId = requestAnimationFrame(tick);
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (!enabled || (e.pointerType && e.pointerType !== "mouse")) return;
+        ring.classList.add("is-pressed");
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "pointerup",
+      () => {
+        ring.classList.remove("is-pressed");
+      },
+      { passive: true }
+    );
+
+    const hideCursor = () => {
+      visible = false;
+      ring.classList.remove("is-visible", "is-pressed");
+      dot.classList.remove("is-visible");
+    };
+
+    document.documentElement.addEventListener("mouseleave", hideCursor);
+    window.addEventListener("blur", hideCursor);
+
+    finePointerMq.addEventListener("change", syncEnablement);
+    reducedMotionMq.addEventListener("change", syncEnablement);
+    syncEnablement();
+  })();
+</script>

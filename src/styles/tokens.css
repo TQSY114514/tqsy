@@ -1,0 +1,62 @@
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --surface-hover: rgba(238, 237, 232, 0.035);
+
+  --text: #eeede8;
+  --text-secondary: #9a9992;
+  --text-muted: #64635d;
+
+  --rule: rgba(238, 237, 232, 0.11);
+  --rule-strong: rgba(238, 237, 232, 0.26);
+
+  --accent: #39c5bb;
+  --accent-ink: #071413;
+  --accent-soft: rgba(57, 197, 187, 0.08);
+
+  --nav-bg: rgba(10, 10, 11, 0.84);
+  --noise-opacity: 0.015;
+
+  --cursor-dot: #39c5bb;
+  --cursor-ring: rgba(238, 237, 232, 0.6);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f2ec;
+  --surface: #eae7df;
+  --surface-hover: rgba(20, 20, 19, 0.035);
+
+  --text: #141413;
+  --text-secondary: #585752;
+  --text-muted: #8b8981;
+
+  --rule: rgba(20, 20, 19, 0.12);
+  --rule-strong: rgba(20, 20, 19, 0.28);
+
+  --accent: #0e837b;
+  --accent-ink: #f4f2ec;
+  --accent-soft: rgba(14, 131, 123, 0.08);
+
+  --nav-bg: rgba(244, 242, 236, 0.86);
+  --noise-opacity: 0.014;
+
+  --cursor-dot: #0e837b;
+  --cursor-ring: rgba(20, 20, 19, 0.5);
+}
+
+:root {
+  --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --max-w: 1080px;
+  --prose-w: 680px;
+  --nav-h: 56px;
+  --radius: 2px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}

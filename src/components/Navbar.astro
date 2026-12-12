@@ -1,0 +1,353 @@
+---
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = "/" } = Astro.props;
+const isHome = currentPath === "/";
+
+const navItems = [
+  { label: "简介", href: "/#about", section: "about" },
+  { label: "作品", href: "/#projects", section: "projects" },
+  { label: "荣誉", href: "/#honors", section: "honors" },
+  { label: "索引", href: "/#links", section: "links" },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="TQSY 首页">TQSY</a>
+
+    <div class="header-right">
+      <nav class="nav-desktop" aria-label="主导航">
+        {
+          navItems.map((item) => (
+            <a
+              href={item.href}
+              class="nav-link"
+              data-nav-section={item.section}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="header-controls">
+        <button
+          type="button"
+          id="themeToggle"
+          class="theme-btn"
+          aria-label="切换浅色主题"
+          title="切换深色 / 浅色"
+        >
+          <svg class="icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+          <svg class="icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+        </button>
+
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="menu-btn"
+          aria-label="打开导航菜单"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <svg class="icon-menu" aria-hidden="true"><use href="#icon-menu"></use></svg>
+          <svg class="icon-close" aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <nav class="container mobile-nav-list" aria-label="移动端导航">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class="mobile-nav-link"
+            data-nav-section={item.section}
+          >
+            <span>{item.label}</span>
+            <span class="mobile-nav-arrow" aria-hidden="true">→</span>
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background-color: var(--nav-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--rule);
+    transition:
+      background-color 0.3s var(--ease),
+      border-color 0.3s var(--ease);
+  }
+
+  .header-inner {
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .brand {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--text);
+    padding: 4px 0;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .nav-desktop {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .nav-link {
+    position: relative;
+    padding: 6px 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: color 0.2s var(--ease);
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.25s var(--ease);
+  }
+
+  .nav-link:hover,
+  .nav-link.is-active {
+    color: var(--text);
+  }
+
+  .nav-link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .theme-btn,
+  .menu-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+
+  .theme-btn:hover,
+  .menu-btn:hover {
+    color: var(--accent);
+    border-color: var(--rule-strong);
+  }
+
+  .theme-btn svg,
+  .menu-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  :global([data-theme="dark"]) .icon-moon,
+  :global(:root:not([data-theme="light"])) .icon-moon {
+    display: none;
+  }
+
+  :global([data-theme="light"]) .icon-sun {
+    display: none;
+  }
+
+  .menu-btn {
+    display: none;
+  }
+
+  .icon-close {
+    display: none;
+  }
+
+  .menu-btn[aria-expanded="true"] .icon-menu {
+    display: none;
+  }
+
+  .menu-btn[aria-expanded="true"] .icon-close {
+    display: block;
+  }
+
+  .mobile-drawer {
+    border-top: 1px solid var(--rule);
+    background-color: var(--bg);
+    padding: 8px 0 14px;
+  }
+
+  .mobile-drawer[hidden] {
+    display: none;
+  }
+
+  .mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 2px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    transition: color 0.2s var(--ease);
+  }
+
+  .mobile-nav-link:last-child {
+    border-bottom: 0;
+  }
+
+  .mobile-nav-link.is-active,
+  .mobile-nav-link:hover {
+    color: var(--accent);
+  }
+
+  .mobile-nav-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 767px) {
+    .nav-desktop {
+      display: none;
+    }
+
+    .menu-btn {
+      display: inline-flex;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ isHome }}>
+  (() => {
+    const themeToggle = document.getElementById("themeToggle");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+
+    const syncThemeButton = (theme) => {
+      if (!themeToggle) return;
+      themeToggle.setAttribute(
+        "aria-label",
+        theme === "light" ? "切换深色主题" : "切换浅色主题"
+      );
+    };
+
+    const setTheme = (theme) => {
+      document.documentElement.dataset.theme = theme;
+      try {
+        localStorage.setItem("tqsy:theme", theme);
+      } catch {}
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", theme === "light" ? "#f4f2ec" : "#0a0a0b");
+      }
+      syncThemeButton(theme);
+    };
+
+    syncThemeButton(document.documentElement.dataset.theme || "dark");
+
+    themeToggle?.addEventListener("click", () => {
+      const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      setTheme(current === "dark" ? "light" : "dark");
+    });
+
+    const closeDrawer = () => {
+      if (!mobileDrawer || !mobileMenuBtn) return;
+      mobileDrawer.hidden = true;
+      mobileMenuBtn.setAttribute("aria-expanded", "false");
+    };
+
+    mobileMenuBtn?.addEventListener("click", () => {
+      if (!mobileDrawer) return;
+      const open = mobileDrawer.hidden;
+      mobileDrawer.hidden = !open;
+      mobileMenuBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    mobileDrawer?.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeDrawer);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
+
+    if (isHome) {
+      const sections = ["about", "projects", "honors", "links"]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      const links = document.querySelectorAll('.nav-link[data-nav-section], .mobile-nav-link[data-nav-section]');
+
+      if (sections.length > 0 && "IntersectionObserver" in window) {
+        const updateActive = (activeId) => {
+          links.forEach((link) => {
+            const target = link.getAttribute("data-nav-section");
+            link.classList.toggle("is-active", target === activeId);
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((entry) => entry.isIntersecting)
+              .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+            if (visible[0]?.target?.id) {
+              updateActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-25% 0px -58% 0px", threshold: [0.05, 0.2, 0.5] }
+        );
+
+        sections.forEach((section) => observer.observe(section));
+      }
+    }
+  })();
+</script>

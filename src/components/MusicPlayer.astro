@@ -1,0 +1,483 @@
+---
+import { musicTrack } from "../data/site";
+---
+
+<aside class="audio-deck" id="playerCard" aria-label="背景音乐播放器">
+  <div class="deck-progress">
+    <div class="deck-progress-fill" id="progressFill"></div>
+    <input
+      type="range"
+      id="progressSlider"
+      class="deck-slider"
+      min="0"
+      max="100"
+      value="0"
+      step="0.1"
+      aria-label="音乐进度调整"
+    />
+  </div>
+
+  <div class="deck-row">
+    <img
+      src={musicTrack.cover}
+      class="deck-cover"
+      alt={`${musicTrack.artist} 封面`}
+      width="28"
+      height="28"
+      decoding="async"
+    />
+
+    <div class="deck-meta">
+      <span class="deck-title">{musicTrack.title}</span>
+      <span class="deck-time" id="timeCurrent">00:00</span>
+    </div>
+
+    <div class="eq-bars" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <div class="deck-actions">
+      <button
+        type="button"
+        class="deck-play"
+        id="playBtn"
+        aria-label="播放或暂停背景音乐"
+        title="播放 / 暂停 (M)"
+      >
+        <svg class="player-icon-play" aria-hidden="true"><use href="#icon-play"></use></svg>
+        <svg class="player-icon-pause" aria-hidden="true"><use href="#icon-pause"></use></svg>
+      </button>
+      <button
+        type="button"
+        class="deck-toggle"
+        id="playerToggle"
+        aria-label="折叠或展开音乐播放器"
+        aria-expanded="true"
+        title="折叠 / 展开"
+      >
+        <svg aria-hidden="true"><use href="#icon-chevronDown"></use></svg>
+      </button>
+    </div>
+  </div>
+
+  <audio id="mainAudio" loop preload="metadata">
+    <source src={musicTrack.src} type="audio/mpeg" />
+  </audio>
+</aside>
+
+<style>
+  .audio-deck {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 272px;
+    height: 46px;
+    padding: 0 10px;
+    border-radius: 4px;
+    background-color: var(--nav-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--rule-strong);
+    display: flex;
+    align-items: center;
+    z-index: 90;
+    user-select: none;
+    transition:
+      width 0.25s var(--ease),
+      height 0.25s var(--ease),
+      border-color 0.2s var(--ease),
+      background-color 0.3s var(--ease);
+  }
+
+  .audio-deck.is-collapsed {
+    width: auto;
+    height: 38px;
+    padding: 0 8px;
+  }
+
+  .audio-deck.is-collapsed .deck-progress,
+  .audio-deck.is-collapsed .deck-meta {
+    display: none;
+  }
+
+  .audio-deck.is-collapsed .deck-cover {
+    width: 22px;
+    height: 22px;
+  }
+
+  .audio-deck.is-collapsed .deck-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .deck-progress {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--rule);
+  }
+
+  .deck-progress-fill {
+    height: 100%;
+    width: 0%;
+    background-color: var(--accent);
+    pointer-events: none;
+  }
+
+  .deck-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 100%;
+    height: 14px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .deck-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 0;
+    height: 0;
+  }
+
+  .deck-slider::-moz-range-thumb {
+    width: 0;
+    height: 0;
+    border: none;
+  }
+
+  .deck-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .deck-cover {
+    width: 28px;
+    height: 28px;
+    border-radius: 2px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--rule);
+  }
+
+  .deck-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .deck-title {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .deck-time {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+    flex-shrink: 0;
+  }
+
+  .eq-bars span {
+    width: 2px;
+    height: 3px;
+    background-color: var(--text-muted);
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .audio-deck.is-playing .eq-bars span {
+    background-color: var(--accent);
+    animation: eqPulse 0.9s ease-in-out infinite alternate;
+  }
+
+  .audio-deck.is-playing .eq-bars span:nth-child(2) {
+    animation-delay: 0.22s;
+  }
+
+  .audio-deck.is-playing .eq-bars span:nth-child(3) {
+    animation-delay: 0.45s;
+  }
+
+  @keyframes eqPulse {
+    from {
+      height: 3px;
+    }
+    to {
+      height: 11px;
+    }
+  }
+
+  .deck-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .deck-play,
+  .deck-toggle {
+    width: 26px;
+    height: 26px;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition:
+      color 0.18s var(--ease),
+      border-color 0.18s var(--ease),
+      background-color 0.18s var(--ease);
+  }
+
+  .deck-play {
+    background-color: var(--text);
+    color: var(--bg);
+  }
+
+  .deck-play:hover {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .deck-toggle {
+    color: var(--text-muted);
+  }
+
+  .deck-toggle:hover {
+    color: var(--text);
+    border-color: var(--rule);
+  }
+
+  .deck-play svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .deck-toggle svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .player-icon-pause {
+    display: none;
+  }
+
+  .audio-deck.is-playing .player-icon-play {
+    display: none;
+  }
+
+  .audio-deck.is-playing .player-icon-pause {
+    display: block;
+  }
+
+  @media (max-width: 640px) {
+    .audio-deck {
+      right: 14px;
+      bottom: 14px;
+      width: 236px;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ musicTrack }}>
+  (() => {
+    const audio = document.getElementById("mainAudio");
+    const playBtn = document.getElementById("playBtn");
+    const toggleBtn = document.getElementById("playerToggle");
+    const playerCard = document.getElementById("playerCard");
+    const progressFill = document.getElementById("progressFill");
+    const progressSlider = document.getElementById("progressSlider");
+    const timeCurrent = document.getElementById("timeCurrent");
+
+    if (!audio || !playBtn || !toggleBtn || !playerCard || !progressFill || !progressSlider || !timeCurrent) {
+      return;
+    }
+
+    const applyCollapsed = (collapsed) => {
+      playerCard.classList.toggle("is-collapsed", collapsed);
+      toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+    };
+
+    try {
+      const savedCollapsed = localStorage.getItem("tqsy:playerCollapsed");
+      if (savedCollapsed !== null) {
+        applyCollapsed(savedCollapsed === "true");
+      } else {
+        applyCollapsed(window.innerWidth < 768);
+      }
+    } catch {
+      applyCollapsed(window.innerWidth < 768);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      const next = !playerCard.classList.contains("is-collapsed");
+      applyCollapsed(next);
+      try {
+        localStorage.setItem("tqsy:playerCollapsed", String(next));
+      } catch {}
+    });
+
+    let rafId = null;
+
+    const formatTime = (secs) => {
+      if (isNaN(secs) || !isFinite(secs)) return "00:00";
+      const m = Math.floor(secs / 60).toString().padStart(2, "0");
+      const s = Math.floor(secs % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    };
+
+    const syncProgressUI = () => {
+      if (!audio.duration) return;
+      const percent = (audio.currentTime / audio.duration) * 100;
+      progressFill.style.width = `${percent}%`;
+      progressSlider.value = String(percent);
+      timeCurrent.textContent = formatTime(audio.currentTime);
+    };
+
+    const updateProgressLoop = () => {
+      if (!audio.paused && audio.duration) {
+        syncProgressUI();
+        rafId = requestAnimationFrame(updateProgressLoop);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const setupMediaSession = () => {
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: musicTrack.title,
+          artist: musicTrack.artist,
+          album: musicTrack.album,
+          artwork: [{ src: musicTrack.cover, sizes: "512x512", type: "image/jpeg" }],
+        });
+        navigator.mediaSession.setActionHandler("play", () => {
+          if (audio.paused) playBtn.click();
+        });
+        navigator.mediaSession.setActionHandler("pause", () => {
+          if (!audio.paused) playBtn.click();
+        });
+      }
+    };
+
+    const togglePlay = () => {
+      if (audio.paused) {
+        audio
+          .play()
+          .then(() => {
+            setupMediaSession();
+            playerCard.classList.add("is-playing");
+            if (rafId === null) rafId = requestAnimationFrame(updateProgressLoop);
+          })
+          .catch(() => {
+            playerCard.classList.remove("is-playing");
+          });
+      } else {
+        audio.pause();
+        playerCard.classList.remove("is-playing");
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+    };
+
+    playBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePlay();
+    });
+
+    const initDuration = () => {
+      if (audio.duration && !isNaN(audio.duration)) {
+        try {
+          const savedTime = localStorage.getItem("tqsy:v1:audioTime");
+          if (savedTime && !isNaN(Number(savedTime))) {
+            const parsed = Math.min(parseFloat(savedTime), audio.duration);
+            if (parsed > 0) {
+              audio.currentTime = parsed;
+              syncProgressUI();
+            }
+          }
+        } catch {}
+      }
+    };
+
+    if (audio.readyState >= 1) {
+      initDuration();
+    } else {
+      audio.addEventListener("loadedmetadata", initDuration);
+    }
+
+    audio.addEventListener("timeupdate", () => {
+      if (audio.currentTime > 0) {
+        try {
+          localStorage.setItem("tqsy:v1:audioTime", String(audio.currentTime));
+        } catch {}
+      }
+    });
+
+    progressSlider.addEventListener("input", (e) => {
+      if (!audio.duration) return;
+      const val = parseFloat(e.target.value);
+      audio.currentTime = (val / 100) * audio.duration;
+      progressFill.style.width = `${val}%`;
+      timeCurrent.textContent = formatTime(audio.currentTime);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const activeEl = document.activeElement;
+      const tag = activeEl?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || activeEl?.isContentEditable) {
+        return;
+      }
+
+      if (e.code === "KeyM") {
+        e.preventDefault();
+        togglePlay();
+        return;
+      }
+
+      if (playerCard.contains(activeEl) && audio.duration) {
+        if (e.code === "ArrowRight") {
+          e.preventDefault();
+          audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+          syncProgressUI();
+        } else if (e.code === "ArrowLeft") {
+          e.preventDefault();
+          audio.currentTime = Math.max(0, audio.currentTime - 5);
+          syncProgressUI();
+        }
+      }
+    });
+  })();
+</script>

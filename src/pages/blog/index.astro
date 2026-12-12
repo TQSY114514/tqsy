@@ -1,0 +1,255 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { siteConfig } from "../../data/site";
+import { formatDate, estimateReadingTime } from "../../utils/blog";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
+---
+
+<BaseLayout
+  title={`笔记 · ${siteConfig.title}`}
+  description="TQSY 的随笔与开发记录。"
+  currentPath="/blog"
+>
+  <section class="blog-head">
+    <div class="container">
+      <div class="blog-kicker">NOTES / ARCHIVE</div>
+      <h1 class="blog-title" data-cursor="blend">笔记</h1>
+      <p class="blog-sub">记录工具、插件和站点本身的小记，共 {posts.length} 篇。</p>
+
+      {
+        allTags.length > 0 && (
+          <div class="tag-tabs" role="group" aria-label="按标签筛选文章">
+            <button type="button" class="filter-tab is-active" data-tag="all" aria-pressed="true">
+              全部 ({posts.length})
+            </button>
+            {allTags.map((tag) => (
+              <button type="button" class="filter-tab" data-tag={tag} aria-pressed="false">
+                #{tag}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="blog-body">
+    <div class="container">
+      <div class="posts-ledger" id="postsList">
+        {
+          posts.map((post) => (
+            <a
+              href={`/blog/${post.id}`}
+              class="post-row"
+              data-tags={post.data.tags.join(",")}
+            >
+              <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+
+              <div class="post-main">
+                <h2 class="post-title">{post.data.title}</h2>
+                <p class="post-desc">{post.data.description}</p>
+              </div>
+
+              <div class="post-right">
+                <span class="post-time">{estimateReadingTime(post.body)}</span>
+                <svg aria-hidden="true"><use href="#icon-arrowRight"></use></svg>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog-head {
+    padding: 48px 0 28px;
+  }
+
+  .blog-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .blog-title {
+    display: inline-block;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .blog-sub {
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+    margin-bottom: 28px;
+  }
+
+  .tag-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .filter-tab {
+    position: relative;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s var(--ease);
+  }
+
+  .filter-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -15px;
+    height: 1.5px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.22s var(--ease);
+  }
+
+  .filter-tab:hover,
+  .filter-tab.is-active {
+    color: var(--text);
+  }
+
+  .filter-tab.is-active {
+    color: var(--accent);
+  }
+
+  .filter-tab.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .blog-body {
+    padding: 8px 0 72px;
+  }
+
+  .posts-ledger {
+    border-top: 1px solid var(--rule);
+  }
+
+  .post-row {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr) auto;
+    gap: 20px;
+    padding: 20px 8px;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .post-row[hidden] {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .post-row:hover {
+      background-color: var(--surface-hover);
+    }
+  }
+
+  .post-date {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .post-title {
+    font-size: 1.08rem;
+    font-weight: 650;
+    color: var(--text);
+    margin-bottom: 4px;
+    transition: color 0.2s var(--ease);
+  }
+
+  .post-row:hover .post-title {
+    color: var(--accent);
+  }
+
+  .post-desc {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .post-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .post-right svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .post-row:hover .post-right {
+    color: var(--accent);
+  }
+
+  .post-row:hover .post-right svg {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 680px) {
+    .post-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const buttons = document.querySelectorAll(".tag-tabs .filter-tab");
+    const rows = document.querySelectorAll("#postsList .post-row");
+    if (buttons.length === 0 || rows.length === 0) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tag = btn.getAttribute("data-tag") || "all";
+        buttons.forEach((item) => {
+          const active = item.getAttribute("data-tag") === tag;
+          item.classList.toggle("is-active", active);
+          item.setAttribute("aria-pressed", String(active));
+        });
+
+        rows.forEach((row) => {
+          const rowTags = (row.getAttribute("data-tags") || "").split(",").filter(Boolean);
+          row.hidden = tag !== "all" && !rowTags.includes(tag);
+        });
+      });
+    });
+  })();
+</script>
