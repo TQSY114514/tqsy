@@ -14,12 +14,12 @@
   --rule: rgba(27, 25, 22, 0.1);
   --rule-strong: rgba(27, 25, 22, 0.22);
 
-  /* Darkened Miku teal for WCAG AA >= 4.5:1 on warm paper */
-  --accent: #1d7a73;
+  /* Darkened Miku teal for WCAG AA (>= 5.0:1) on warm paper */
+  --accent: #186f68;
   /* Pure Miku teal reserved strictly for non-text signature accents */
   --accent-mark: #39c5bb;
   --accent-ink: #f3efe6;
-  --accent-soft: rgba(29, 122, 115, 0.08);
+  --accent-soft: rgba(24, 111, 104, 0.08);
   --selection-bg: rgba(57, 197, 187, 0.28);
 
   --nav-bg: rgba(243, 239, 230, 0.86);

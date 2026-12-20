@@ -172,8 +172,7 @@ const filterTabs = [
                         src={project.imageLight}
                         alt={project.imageAlt ?? project.name}
                         class:list={["plate-img", project.imageLight !== project.imageDark ? "img-light" : ""]}
-                        loading="lazy"
-                        decoding="async"
+                        decoding="sync"
                       />
                     )}
                     {project.imageDark && project.imageLight !== project.imageDark && (
@@ -181,8 +180,7 @@ const filterTabs = [
                         src={project.imageDark}
                         alt={project.imageAlt ?? project.name}
                         class="plate-img img-dark"
-                        loading="lazy"
-                        decoding="async"
+                        decoding="sync"
                       />
                     )}
                   </a>
@@ -670,7 +668,7 @@ const filterTabs = [
 
   .card-plate.plate-aether {
     background-color: var(--plate-aether);
-    padding: 20px;
+    padding: 12px;
   }
 
   .card-plate.plate-dsh {
@@ -811,7 +809,7 @@ const filterTabs = [
     font-size: 0.89rem;
     line-height: 1.68;
     color: var(--text-secondary);
-    max-width: 58ch;
+    max-width: 64ch;
   }
 
   .cat-right {
