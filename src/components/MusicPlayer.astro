@@ -2,34 +2,50 @@
 import { musicTrack } from "../data/site";
 ---
 
-<aside class="audio-deck" id="playerCard" aria-label="背景音乐播放器">
-  <div class="deck-progress">
-    <div class="deck-progress-fill" id="progressFill"></div>
+<aside
+  class="audio-capsule is-collapsed"
+  id="playerCard"
+  aria-label="背景音乐播放器"
+>
+  <div class="capsule-progress" aria-hidden="true">
+    <div class="capsule-progress-fill" id="progressFill"></div>
     <input
       type="range"
       id="progressSlider"
-      class="deck-slider"
+      class="capsule-slider"
       min="0"
       max="100"
       value="0"
       step="0.1"
+      tabindex="-1"
       aria-label="音乐进度调整"
     />
   </div>
 
-  <div class="deck-row">
-    <img
-      src={musicTrack.cover}
-      class="deck-cover"
-      alt={`${musicTrack.artist} 封面`}
-      width="28"
-      height="28"
-      decoding="async"
-    />
+  <div class="capsule-row">
+    <button
+      type="button"
+      class="capsule-cover-btn"
+      id="playerToggle"
+      aria-label="展开或折叠音乐播放器"
+      aria-expanded="false"
+      title="展开 / 折叠播放器"
+    >
+      <img
+        src={musicTrack.cover}
+        class="capsule-cover"
+        alt={`${musicTrack.artist} 封面`}
+        width="26"
+        height="26"
+        decoding="async"
+      />
+    </button>
 
-    <div class="deck-meta">
-      <span class="deck-title">{musicTrack.title}</span>
-      <span class="deck-time" id="timeCurrent">00:00</span>
+    <div class="capsule-expandable" id="capsuleExpandable">
+      <div class="capsule-meta">
+        <span class="capsule-title">{musicTrack.title}</span>
+        <span class="capsule-time" id="timeCurrent">00:00</span>
+      </div>
     </div>
 
     <div class="eq-bars" aria-hidden="true">
@@ -38,28 +54,16 @@ import { musicTrack } from "../data/site";
       <span></span>
     </div>
 
-    <div class="deck-actions">
-      <button
-        type="button"
-        class="deck-play"
-        id="playBtn"
-        aria-label="播放或暂停背景音乐"
-        title="播放 / 暂停 (M)"
-      >
-        <svg class="player-icon-play" aria-hidden="true"><use href="#icon-play"></use></svg>
-        <svg class="player-icon-pause" aria-hidden="true"><use href="#icon-pause"></use></svg>
-      </button>
-      <button
-        type="button"
-        class="deck-toggle"
-        id="playerToggle"
-        aria-label="折叠或展开音乐播放器"
-        aria-expanded="true"
-        title="折叠 / 展开"
-      >
-        <svg aria-hidden="true"><use href="#icon-chevronDown"></use></svg>
-      </button>
-    </div>
+    <button
+      type="button"
+      class="capsule-play"
+      id="playBtn"
+      aria-label="播放或暂停背景音乐"
+      title="播放 / 暂停 (M)"
+    >
+      <svg class="player-icon-play" aria-hidden="true"><use href="#icon-play"></use></svg>
+      <svg class="player-icon-pause" aria-hidden="true"><use href="#icon-pause"></use></svg>
+    </button>
   </div>
 
   <audio id="mainAudio" loop preload="metadata">
@@ -68,14 +72,12 @@ import { musicTrack } from "../data/site";
 </aside>
 
 <style>
-  .audio-deck {
+  .audio-capsule {
     position: fixed;
-    right: 20px;
-    bottom: 20px;
-    width: 272px;
-    height: 46px;
-    padding: 0 10px;
-    border-radius: 4px;
+    right: clamp(14px, 2.5vw, 24px);
+    bottom: clamp(14px, 2.5vw, 24px);
+    padding: 6px 8px 6px 6px;
+    border-radius: 999px;
     background-color: var(--nav-bg);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -84,50 +86,44 @@ import { musicTrack } from "../data/site";
     align-items: center;
     z-index: 90;
     user-select: none;
+    overflow: hidden;
     transition:
-      width 0.25s var(--ease),
-      height 0.25s var(--ease),
-      border-color 0.2s var(--ease),
-      background-color 0.3s var(--ease);
+      border-radius 0.42s var(--ease),
+      border-color 0.25s var(--ease),
+      background-color 0.35s var(--ease),
+      padding 0.42s var(--ease);
   }
 
-  .audio-deck.is-collapsed {
-    width: auto;
-    height: 38px;
-    padding: 0 8px;
+  .audio-capsule:not(.is-collapsed) {
+    border-radius: 12px;
+    padding: 8px 10px 8px 8px;
   }
 
-  .audio-deck.is-collapsed .deck-progress,
-  .audio-deck.is-collapsed .deck-meta {
-    display: none;
-  }
-
-  .audio-deck.is-collapsed .deck-cover {
-    width: 22px;
-    height: 22px;
-  }
-
-  .audio-deck.is-collapsed .deck-toggle svg {
-    transform: rotate(180deg);
-  }
-
-  .deck-progress {
+  .capsule-progress {
     position: absolute;
-    top: -1px;
     left: 0;
     right: 0;
-    height: 3px;
-    background-color: var(--rule-strong);
+    top: 0;
+    height: 2px;
+    background-color: var(--rule);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s var(--ease);
   }
 
-  .deck-progress-fill {
+  .audio-capsule:not(.is-collapsed) .capsule-progress {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .capsule-progress-fill {
     height: 100%;
     width: 0%;
-    background-color: var(--accent);
+    background-color: var(--accent-mark);
     pointer-events: none;
   }
 
-  .deck-slider {
+  .capsule-slider {
     -webkit-appearance: none;
     appearance: none;
     position: absolute;
@@ -140,66 +136,93 @@ import { musicTrack } from "../data/site";
     cursor: pointer;
   }
 
-  .deck-slider::-webkit-slider-thumb {
+  .capsule-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 4px;
-    height: 4px;
+    width: 0;
+    height: 0;
     border-radius: 50%;
-    background-color: var(--accent);
+    background-color: var(--accent-mark);
     transition:
-      width 0.16s var(--ease),
-      height 0.16s var(--ease);
+      width 0.2s var(--ease),
+      height 0.2s var(--ease);
   }
 
-  .audio-deck:hover .deck-slider::-webkit-slider-thumb,
-  .deck-slider:focus-visible::-webkit-slider-thumb {
+  .audio-capsule:hover .capsule-slider::-webkit-slider-thumb,
+  .capsule-slider:focus-visible::-webkit-slider-thumb {
     width: 7px;
     height: 7px;
   }
 
-  .deck-slider::-moz-range-thumb {
-    width: 4px;
-    height: 4px;
+  .capsule-slider::-moz-range-thumb {
+    width: 0;
+    height: 0;
     border: none;
     border-radius: 50%;
-    background-color: var(--accent);
-    transition:
-      width 0.16s var(--ease),
-      height 0.16s var(--ease);
+    background-color: var(--accent-mark);
   }
 
-  .audio-deck:hover .deck-slider::-moz-range-thumb,
-  .deck-slider:focus-visible::-moz-range-thumb {
-    width: 7px;
-    height: 7px;
-  }
-
-  .deck-row {
-    width: 100%;
+  .capsule-row {
     display: flex;
     align-items: center;
-    gap: 9px;
-  }
-
-  .deck-cover {
-    width: 28px;
-    height: 28px;
-    border-radius: 2px;
-    object-fit: cover;
-    flex-shrink: 0;
-    border: 1px solid var(--rule);
-  }
-
-  .deck-meta {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
     gap: 8px;
   }
 
-  .deck-title {
+  .capsule-cover-btn {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: inline-flex;
+  }
+
+  .capsule-cover {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+    filter: saturate(0.88);
+    transition:
+      transform 0.35s var(--ease),
+      filter 0.35s var(--ease),
+      border-radius 0.35s var(--ease);
+  }
+
+  .audio-capsule:not(.is-collapsed) .capsule-cover {
+    border-radius: 4px;
+  }
+
+  .capsule-cover-btn:hover .capsule-cover {
+    filter: saturate(1);
+  }
+
+  .capsule-expandable {
+    max-width: 170px;
+    opacity: 1;
+    overflow: hidden;
+    transition:
+      max-width 0.45s var(--ease),
+      opacity 0.3s var(--ease);
+  }
+
+  .audio-capsule.is-collapsed .capsule-expandable {
+    max-width: 0;
+    opacity: 0;
+    margin-left: -8px;
+  }
+
+  .capsule-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 126px;
+    padding-right: 4px;
+    line-height: 1.25;
+  }
+
+  .capsule-title {
     font-size: 0.78rem;
     font-weight: 500;
     color: var(--text);
@@ -208,134 +231,108 @@ import { musicTrack } from "../data/site";
     text-overflow: ellipsis;
   }
 
-  .deck-time {
+  .capsule-time {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     color: var(--text-muted);
-    flex-shrink: 0;
+    letter-spacing: 0.04em;
   }
 
   .eq-bars {
     display: inline-flex;
-    align-items: flex-end;
-    gap: 2px;
-    height: 11px;
+    align-items: center;
+    gap: 2.5px;
+    height: 14px;
+    padding: 0 2px;
     flex-shrink: 0;
   }
 
   .eq-bars span {
-    width: 2px;
-    height: 3px;
+    width: 1.8px;
+    height: 4px;
+    border-radius: 999px;
     background-color: var(--text-muted);
-    transition: background-color 0.2s var(--ease);
+    transition:
+      background-color 0.25s var(--ease),
+      height 0.25s var(--ease);
   }
 
-  .audio-deck.is-playing .eq-bars span {
-    background-color: var(--accent);
-    animation: eqPulse 0.9s ease-in-out infinite alternate;
+  .audio-capsule.is-playing .eq-bars span {
+    background-color: var(--accent-mark);
+    animation: eqCalm 1.15s ease-in-out infinite alternate;
   }
 
-  .audio-deck.is-playing .eq-bars span:nth-child(2) {
-    animation-delay: 0.22s;
+  .audio-capsule.is-playing .eq-bars span:nth-child(2) {
+    animation-delay: 0.28s;
+    animation-duration: 0.92s;
   }
 
-  .audio-deck.is-playing .eq-bars span:nth-child(3) {
-    animation-delay: 0.45s;
+  .audio-capsule.is-playing .eq-bars span:nth-child(3) {
+    animation-delay: 0.52s;
+    animation-duration: 1.3s;
   }
 
-  @keyframes eqPulse {
+  @keyframes eqCalm {
     from {
       height: 3px;
     }
     to {
-      height: 11px;
+      height: 13px;
     }
   }
 
-  .deck-actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .deck-play,
-  .deck-toggle {
+  .capsule-play {
     width: 26px;
     height: 26px;
-    border-radius: 2px;
-    border: 1px solid transparent;
+    border-radius: 50%;
+    border: 1px solid var(--rule-strong);
     background: transparent;
     color: var(--text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    flex-shrink: 0;
     transition:
-      color 0.18s var(--ease),
-      border-color 0.18s var(--ease),
-      background-color 0.18s var(--ease);
+      color 0.22s var(--ease),
+      border-color 0.22s var(--ease),
+      background-color 0.22s var(--ease);
   }
 
-  .deck-play {
-    background-color: var(--text);
-    color: var(--bg);
+  .capsule-play:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background-color: var(--accent-soft);
   }
 
-  .deck-play:hover {
-    background-color: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .deck-toggle {
-    color: var(--text-muted);
-  }
-
-  .deck-toggle:hover {
-    color: var(--text);
-    border-color: var(--rule);
-  }
-
-  .deck-play svg {
-    width: 12px;
-    height: 12px;
+  .capsule-play svg {
+    width: 11px;
+    height: 11px;
     fill: currentColor;
-  }
-
-  .deck-toggle svg {
-    width: 14px;
-    height: 14px;
-    fill: currentColor;
-    transition: transform 0.2s var(--ease);
   }
 
   .player-icon-pause {
     display: none;
   }
 
-  .audio-deck.is-playing .player-icon-play {
+  .audio-capsule.is-playing .player-icon-play {
     display: none;
   }
 
-  .audio-deck.is-playing .player-icon-pause {
+  .audio-capsule.is-playing .player-icon-pause {
     display: block;
   }
 
-  .audio-deck.is-error .deck-time {
-    color: #ff6b6b;
-  }
-
-  @media (max-width: 640px) {
-    .audio-deck {
-      right: 14px;
-      bottom: 14px;
-      width: 236px;
-    }
+  .audio-capsule.is-error .capsule-time {
+    color: #c24b4b;
   }
 </style>
 
 <script is:inline define:vars={{ musicTrack }}>
   (() => {
+    if (window.__tqsyPlayerInit) return;
+    window.__tqsyPlayerInit = true;
+
     const audio = document.getElementById("mainAudio");
     const playBtn = document.getElementById("playBtn");
     const toggleBtn = document.getElementById("playerToggle");
@@ -344,24 +341,30 @@ import { musicTrack } from "../data/site";
     const progressSlider = document.getElementById("progressSlider");
     const timeCurrent = document.getElementById("timeCurrent");
 
-    if (!audio || !playBtn || !toggleBtn || !playerCard || !progressFill || !progressSlider || !timeCurrent) {
+    if (
+      !audio ||
+      !playBtn ||
+      !toggleBtn ||
+      !playerCard ||
+      !progressFill ||
+      !progressSlider ||
+      !timeCurrent
+    ) {
       return;
     }
 
     const applyCollapsed = (collapsed) => {
       playerCard.classList.toggle("is-collapsed", collapsed);
       toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      progressSlider.setAttribute("tabindex", collapsed ? "-1" : "0");
     };
 
     try {
       const savedCollapsed = localStorage.getItem("tqsy:playerCollapsed");
-      if (savedCollapsed !== null) {
-        applyCollapsed(savedCollapsed === "true");
-      } else {
-        applyCollapsed(window.innerWidth < 768);
-      }
+      // Default collapsed so the capsule stays quiet and never crowds content
+      applyCollapsed(savedCollapsed === "false" ? false : true);
     } catch {
-      applyCollapsed(window.innerWidth < 768);
+      applyCollapsed(true);
     }
 
     toggleBtn.addEventListener("click", () => {
@@ -428,7 +431,13 @@ import { musicTrack } from "../data/site";
             title: musicTrack.title,
             artist: musicTrack.artist,
             album: musicTrack.album,
-            artwork: [{ src: new URL(musicTrack.cover, window.location.origin).toString(), sizes: "640x640", type: "image/jpeg" }],
+            artwork: [
+              {
+                src: new URL(musicTrack.cover, window.location.origin).toString(),
+                sizes: "640x640",
+                type: "image/jpeg",
+              },
+            ],
           });
           navigator.mediaSession.setActionHandler("play", () => {
             if (audio.paused) playBtn.click();
@@ -447,9 +456,7 @@ import { musicTrack } from "../data/site";
         const savedTime = localStorage.getItem("tqsy:v1:audioTime");
         if (savedTime !== null && savedTime !== "" && !isNaN(Number(savedTime))) {
           const clamped = Math.min(Math.max(0, parseFloat(savedTime)), audio.duration);
-          if (clamped > 0) {
-            audio.currentTime = clamped;
-          }
+          if (clamped > 0) audio.currentTime = clamped;
           syncProgressUI();
         }
       } catch {}
@@ -466,7 +473,7 @@ import { musicTrack } from "../data/site";
               playerCard.classList.remove("is-playing");
               playerCard.classList.add("is-error");
               stopProgressLoop();
-              timeCurrent.textContent = "ERR";
+              timeCurrent.textContent = "加载失败";
               playBtn.title = "播放失败，点击重试";
             }
           });
@@ -502,7 +509,7 @@ import { musicTrack } from "../data/site";
       playerCard.classList.remove("is-playing");
       playerCard.classList.add("is-error");
       stopProgressLoop();
-      timeCurrent.textContent = "ERR";
+      timeCurrent.textContent = "加载失败";
       playBtn.title = "音频加载失败，点击重试";
     });
 
@@ -515,15 +522,11 @@ import { musicTrack } from "../data/site";
     audio.addEventListener("loadedmetadata", handleMetadata);
     audio.addEventListener("durationchange", handleMetadata);
 
-    if (audio.readyState >= 1) {
-      handleMetadata();
-    }
+    if (audio.readyState >= 1) handleMetadata();
 
     audio.addEventListener("timeupdate", () => {
       syncProgressUI();
-      if (hasRestoredTime || audio.currentTime > 0) {
-        saveAudioTime(audio.currentTime);
-      }
+      if (hasRestoredTime || audio.currentTime > 0) saveAudioTime(audio.currentTime);
     });
 
     audio.addEventListener("seeked", () => {
@@ -547,7 +550,12 @@ import { musicTrack } from "../data/site";
       if (e.ctrlKey || e.altKey || e.metaKey) return;
       const activeEl = document.activeElement;
       const tag = activeEl?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || activeEl?.isContentEditable) {
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        activeEl?.isContentEditable
+      ) {
         return;
       }
 
