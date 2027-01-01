@@ -30,6 +30,10 @@ const readingTime = estimateReadingTime(post.body);
   currentPath={`/blog/${post.id}`}
   ogType="article"
 >
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress-bar" id="readingProgressBar"></div>
+  </div>
+
   <article class="article-shell">
     <div class="container-prose">
       <a href="/blog" class="back-link">
@@ -42,19 +46,19 @@ const readingTime = estimateReadingTime(post.body);
           <time datetime={post.data.pubDate.toISOString()}>
             {formatDate(post.data.pubDate)}
           </time>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span>{readingTime}</span>
           {
             post.data.tags.length > 0 && (
               <>
-                <span>·</span>
-                <span>{post.data.tags.map((t) => `#${t}`).join(" ")}</span>
+                <span aria-hidden="true">·</span>
+                <span>{post.data.tags.join(" / ")}</span>
               </>
             )
           }
         </div>
 
-        <h1 class="article-title" data-cursor="blend">{post.data.title}</h1>
+        <h1 class="article-title">{post.data.title}</h1>
         <p class="article-desc">{post.data.description}</p>
       </header>
 
@@ -87,34 +91,58 @@ const readingTime = estimateReadingTime(post.body);
 </BaseLayout>
 
 <style>
+  .reading-progress {
+    position: fixed;
+    top: var(--nav-h);
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    z-index: 95;
+    pointer-events: none;
+  }
+
+  .reading-progress-bar {
+    height: 100%;
+    width: 100%;
+    background-color: var(--accent);
+    opacity: 0.55;
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+  }
+
   .article-shell {
-    padding: 44px 0 80px;
+    padding: clamp(52px, 8vh, 88px) 0 clamp(80px, 12vh, 128px);
   }
 
   .back-link {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    gap: 8px;
+    font-size: 0.86rem;
     color: var(--text-muted);
-    margin-bottom: 28px;
-    transition: color 0.2s var(--ease);
+    margin-bottom: 36px;
+    transition: color 0.25s var(--ease);
   }
 
   .back-link svg {
     width: 14px;
     height: 14px;
     fill: currentColor;
+    transition: transform 0.3s var(--ease);
   }
 
   .back-link:hover {
     color: var(--accent);
   }
 
+  .back-link:hover svg {
+    transform: translateX(-3px);
+  }
+
   .article-header {
-    padding-bottom: 24px;
-    margin-bottom: 30px;
+    padding-bottom: 32px;
+    margin-bottom: 38px;
     border-bottom: 1px solid var(--rule);
   }
 
@@ -122,45 +150,45 @@ const readingTime = estimateReadingTime(post.body);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-family: var(--font-mono);
     font-size: 0.76rem;
-    color: var(--accent);
-    margin-bottom: 12px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
   }
 
   .article-title {
-    display: inline-block;
-    font-size: clamp(1.75rem, 3.8vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.18;
+    font-family: var(--font-serif-zh);
+    font-size: clamp(1.9rem, 4.2vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
     color: var(--text);
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .article-desc {
     color: var(--text-secondary);
-    font-size: 0.98rem;
-    line-height: 1.7;
+    font-size: 1rem;
+    line-height: 1.75;
   }
 
   .article-body {
-    padding-bottom: 44px;
+    padding-bottom: 52px;
   }
 
   .post-nav {
-    padding-top: 22px;
+    padding-top: 28px;
     border-top: 1px solid var(--rule);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 20px;
   }
 
   .post-nav-link {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     padding: 8px 0;
   }
 
@@ -169,15 +197,22 @@ const readingTime = estimateReadingTime(post.body);
   }
 
   .post-nav-label {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--accent);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    transition: color 0.25s var(--ease);
   }
 
   .post-nav-title {
-    font-size: 0.92rem;
+    font-family: var(--font-serif-zh);
+    font-size: 1rem;
     font-weight: 600;
     color: var(--text);
+    transition: color 0.25s var(--ease);
+  }
+
+  .post-nav-link:hover .post-nav-label,
+  .post-nav-link:hover .post-nav-title {
+    color: var(--accent);
   }
 
   @media (max-width: 640px) {
@@ -190,3 +225,45 @@ const readingTime = estimateReadingTime(post.body);
     }
   }
 </style>
+
+<script is:inline>
+  (() => {
+    if (window.__tqsyProgressBound) return;
+    window.__tqsyProgressBound = true;
+
+    const initProgress = () => {
+      if (window.__tqsyProgressAbort) {
+        window.__tqsyProgressAbort.abort();
+      }
+      const controller = new AbortController();
+      window.__tqsyProgressAbort = controller;
+      const { signal } = controller;
+
+      const bar = document.getElementById("readingProgressBar");
+      if (!bar) return;
+
+      let ticking = false;
+      const update = () => {
+        const doc = document.documentElement;
+        const scrollable = doc.scrollHeight - window.innerHeight;
+        const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+        bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        ticking = false;
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      };
+
+      update();
+      window.addEventListener("scroll", onScroll, { passive: true, signal });
+      window.addEventListener("resize", onScroll, { passive: true, signal });
+      document.addEventListener("astro:before-swap", () => controller.abort(), { once: true, signal });
+    };
+
+    document.addEventListener("astro:page-load", initProgress);
+  })();
+</script>

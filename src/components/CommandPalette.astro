@@ -1,0 +1,613 @@
+<div
+  id="cmdPalette"
+  class="cmd-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label="快捷命令面板"
+  hidden
+  transition:persist="cmd-palette"
+>
+  <div class="cmd-backdrop" data-cmd-close></div>
+
+  <div class="cmd-panel">
+    <div class="cmd-input-row">
+      <svg class="cmd-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </svg>
+      <input
+        type="text"
+        id="cmdInput"
+        class="cmd-input"
+        placeholder="输入命令、章节或操作…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="cmd-kbd" data-cmd-close>Esc</kbd>
+    </div>
+
+    <div class="cmd-list" id="cmdList" role="listbox" aria-label="可用命令"></div>
+
+    <div class="cmd-foot">
+      <span class="cmd-hint"><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span class="cmd-hint"><kbd>↵</kbd> 执行</span>
+      <span class="cmd-status" id="cmdStatus" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cmd-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(64px, 14vh, 132px) 16px 24px;
+  }
+
+  .cmd-overlay[hidden] {
+    display: none;
+  }
+
+  .cmd-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(5, 5, 7, 0.56);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: cmdFade 0.22s var(--ease);
+  }
+
+  :global([data-theme="light"]) .cmd-backdrop {
+    background-color: rgba(26, 24, 21, 0.24);
+  }
+
+  .cmd-panel {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    border-radius: 14px;
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(135%);
+    -webkit-backdrop-filter: blur(24px) saturate(135%);
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+    animation: cmdRise 0.28s var(--ease);
+  }
+
+  .cmd-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--specular), transparent);
+    pointer-events: none;
+  }
+
+  @keyframes cmdFade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cmdRise {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .cmd-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .cmd-search-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .cmd-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+
+  .cmd-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .cmd-kbd,
+  .cmd-hint kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 5px;
+    border: 1px solid var(--rule-strong);
+    background-color: var(--surface-hover);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .cmd-list {
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  :global(.cmd-group-label) {
+    padding: 8px 10px 4px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  :global(.cmd-item) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition:
+      background-color 0.16s var(--ease),
+      color 0.16s var(--ease);
+  }
+
+  :global(.cmd-item.is-selected) {
+    background-color: var(--surface-hover);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+
+  :global(.cmd-item-main) {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  :global(.cmd-item-dot) {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--rule-strong);
+    flex-shrink: 0;
+  }
+
+  :global(.cmd-item.is-selected .cmd-item-dot) {
+    background-color: var(--accent-mark);
+  }
+
+  :global(.cmd-item-title) {
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  :global(.cmd-item-meta) {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  :global(.cmd-empty) {
+    padding: 28px 12px;
+    text-align: center;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .cmd-foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .cmd-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cmd-hint kbd {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 0.64rem;
+    cursor: default;
+  }
+
+  .cmd-status {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    if (window.__tqsyCmdInit) return;
+    window.__tqsyCmdInit = true;
+
+    const overlay = document.getElementById("cmdPalette");
+    const input = document.getElementById("cmdInput");
+    const list = document.getElementById("cmdList");
+    const status = document.getElementById("cmdStatus");
+    if (!overlay || !input || !list) return;
+
+    let previousFocus = null;
+
+    const getTrapTargets = () =>
+      Array.from(
+        overlay.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      ).filter((el) => el.offsetParent !== null);
+
+    const setBackgroundInert = (inert) => {
+      ["siteHeader", "main-content"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.inert = inert;
+      });
+      const footer = document.querySelector(".site-footer");
+      if (footer) footer.inert = inert;
+      const player = document.getElementById("playerCard");
+      if (player) player.inert = inert;
+    };
+
+    const navigate = (href) => {
+      closePalette();
+      if (href.startsWith("#")) {
+        const isHome = window.location.pathname === "/" || window.location.pathname === "/index.html";
+        if (isHome) {
+          document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        // Use Astro ClientRouter SPA navigation instead of full reload
+        const a = document.createElement("a");
+        a.href = `/${href}`;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return;
+      }
+      if (href.startsWith("http")) {
+        window.open(href, "_blank", "noopener,noreferrer");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = href;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+
+    const setStatus = (msg) => {
+      if (!status) return;
+      status.textContent = msg;
+      setTimeout(() => {
+        if (status.textContent === msg) status.textContent = "";
+      }, 1800);
+    };
+
+    const selectDotMode = (mode, label) => {
+      if (typeof window.__tqsySetDotMode === "function") {
+        window.__tqsySetDotMode(mode);
+        setStatus(`已切换 ${label}`);
+        setTimeout(closePalette, 220);
+      } else {
+        window.__tqsyPendingDotMode = mode;
+        navigate("#top");
+      }
+    };
+
+    const commands = [
+      {
+        group: "导航",
+        title: "简介",
+        keywords: "about 简介 intro",
+        meta: "i.",
+        run: () => navigate("#about"),
+      },
+      {
+        group: "导航",
+        title: "作品",
+        keywords: "projects 作品 work aether dsh",
+        meta: "ii.",
+        run: () => navigate("#projects"),
+      },
+      {
+        group: "导航",
+        title: "索引与联系",
+        keywords: "links 索引 contact 邮箱",
+        meta: "iii.",
+        run: () => navigate("#links"),
+      },
+      {
+        group: "导航",
+        title: "笔记",
+        keywords: "blog notes 笔记",
+        meta: "/blog",
+        run: () => navigate("/blog"),
+      },
+      {
+        group: "导航",
+        title: "构建说明",
+        keywords: "colophon 构建说明",
+        meta: "/blog/colophon",
+        run: () => navigate("/blog/colophon"),
+      },
+      {
+        group: "3D 点阵形态",
+        title: "Sphere · 球体",
+        keywords: "sphere 球体 dot matrix 3d",
+        meta: "MODE",
+        run: () => selectDotMode("sphere", "Sphere"),
+      },
+      {
+        group: "3D 点阵形态",
+        title: "Wave · 波浪",
+        keywords: "wave 波浪 matrix 3d",
+        meta: "MODE",
+        run: () => selectDotMode("wave", "Wave"),
+      },
+      {
+        group: "3D 点阵形态",
+        title: "Ring · 轨道",
+        keywords: "ring orbit 轨道 3d",
+        meta: "MODE",
+        run: () => selectDotMode("ring", "Ring"),
+      },
+      {
+        group: "操作",
+        title: "切换深色 / 浅色主题",
+        keywords: "theme dark light 主题 深色 浅色",
+        meta: "THEME",
+        run: () => {
+          closePalette();
+          document.getElementById("themeToggle")?.click();
+        },
+      },
+      {
+        group: "操作",
+        title: "播放 / 暂停《橙交差点》",
+        keywords: "music play pause audio 音乐 播放",
+        meta: "M",
+        run: () => {
+          const audio = document.getElementById("mainAudio");
+          const willPlay = audio ? audio.paused : !window.__tqsyIsPlaying;
+          document.getElementById("playBtn")?.click();
+          setStatus(willPlay ? "播放中" : "已暂停");
+          setTimeout(closePalette, 240);
+        },
+      },
+      {
+        group: "操作",
+        title: "复制主邮箱",
+        keywords: "email copy gmail 邮箱 复制",
+        meta: "COPY",
+        run: () => {
+          const addr = "tqishengyan@gmail.com";
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            navigator.clipboard
+              .writeText(addr)
+              .then(() => {
+                setStatus("已复制邮箱 ✓");
+                setTimeout(closePalette, 480);
+              })
+              .catch(() => {
+                window.location.href = `mailto:${addr}`;
+                closePalette();
+              });
+          } else {
+            window.location.href = `mailto:${addr}`;
+            closePalette();
+          }
+        },
+      },
+      {
+        group: "操作",
+        title: "打开 GitHub 主页",
+        keywords: "github repo code",
+        meta: "↗",
+        run: () => navigate("https://github.com/TQSY114514"),
+      },
+    ];
+
+    let filtered = [...commands];
+    let selectedIndex = 0;
+
+    const renderList = () => {
+      list.textContent = "";
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "cmd-empty";
+        empty.textContent = "没有匹配的命令";
+        list.appendChild(empty);
+        return;
+      }
+
+      let lastGroup = "";
+      filtered.forEach((cmd, idx) => {
+        if (cmd.group !== lastGroup) {
+          lastGroup = cmd.group;
+          const gl = document.createElement("div");
+          gl.className = "cmd-group-label";
+          gl.textContent = cmd.group;
+          list.appendChild(gl);
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = idx === selectedIndex ? "cmd-item is-selected" : "cmd-item";
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", String(idx === selectedIndex));
+
+        const mainSpan = document.createElement("span");
+        mainSpan.className = "cmd-item-main";
+
+        const dotSpan = document.createElement("span");
+        dotSpan.className = "cmd-item-dot";
+        dotSpan.setAttribute("aria-hidden", "true");
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "cmd-item-title";
+        titleSpan.textContent = cmd.title;
+
+        const metaSpan = document.createElement("span");
+        metaSpan.className = "cmd-item-meta";
+        metaSpan.textContent = cmd.meta;
+
+        mainSpan.append(dotSpan, titleSpan);
+        btn.append(mainSpan, metaSpan);
+
+        btn.addEventListener("pointerenter", () => {
+          selectedIndex = idx;
+          syncSelection();
+        });
+        btn.addEventListener("click", () => cmd.run());
+        list.appendChild(btn);
+      });
+    };
+
+    const syncSelection = () => {
+      const items = list.querySelectorAll(".cmd-item");
+      items.forEach((el, idx) => {
+        const active = idx === selectedIndex;
+        el.classList.toggle("is-selected", active);
+        el.setAttribute("aria-selected", String(active));
+        if (active) el.scrollIntoView({ block: "nearest" });
+      });
+    };
+
+    const applyQuery = (raw) => {
+      const q = raw.trim().toLowerCase();
+      filtered = q
+        ? commands.filter(
+            (c) =>
+              c.title.toLowerCase().includes(q) ||
+              c.keywords.toLowerCase().includes(q) ||
+              c.group.toLowerCase().includes(q)
+          )
+        : [...commands];
+      selectedIndex = 0;
+      renderList();
+    };
+
+    const openPalette = () => {
+      previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      overlay.hidden = false;
+      setBackgroundInert(true);
+      input.value = "";
+      applyQuery("");
+      requestAnimationFrame(() => input.focus());
+    };
+
+    const closePalette = () => {
+      if (overlay.hidden) return;
+      overlay.hidden = true;
+      setBackgroundInert(false);
+      if (previousFocus && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
+      previousFocus = null;
+    };
+
+    window.__tqsyOpenCmd = openPalette;
+
+    overlay.querySelectorAll("[data-cmd-close]").forEach((el) => {
+      el.addEventListener("click", closePalette);
+    });
+
+    input.addEventListener("input", (e) => {
+      applyQuery(e.target.value);
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (filtered.length > 0) {
+          selectedIndex = (selectedIndex + 1) % filtered.length;
+          syncSelection();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (filtered.length > 0) {
+          selectedIndex = (selectedIndex - 1 + filtered.length) % filtered.length;
+          syncSelection();
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (filtered[selectedIndex]) filtered[selectedIndex].run();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette();
+      }
+    });
+
+    overlay.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab" || overlay.hidden) return;
+      const targets = getTrapTargets();
+      if (targets.length === 0) return;
+      const first = targets[0];
+      const last = targets[targets.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (overlay.hidden) openPalette();
+        else closePalette();
+      } else if (e.key === "Escape" && !overlay.hidden) {
+        closePalette();
+      }
+    });
+  })();
+</script>

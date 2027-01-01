@@ -8,9 +8,10 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--nav-h) + 24px);
+  scroll-padding-top: calc(var(--nav-h) + 32px);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -18,22 +19,33 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.78;
+  letter-spacing: 0.012em;
   overflow-x: clip;
   transition:
-    background-color 0.3s var(--ease),
-    color 0.3s var(--ease);
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 ::selection {
-  background-color: var(--accent);
-  color: var(--accent-ink);
+  background-color: var(--selection-bg);
+  color: var(--text);
 }
 
 *:focus-visible {
   outline: 1.5px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
 
 img,
@@ -52,14 +64,18 @@ a {
   text-decoration: none;
 }
 
-/* Ultra-subtle film paper texture only (no radial blobs, no grid overlays) */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fine archival grain overlay */
 .paper-grain {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   opacity: var(--noise-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Containers */
@@ -67,51 +83,52 @@ a {
   width: 100%;
   max-width: var(--max-w);
   margin: 0 auto;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: clamp(20px, 4vw, 40px);
+  padding-right: clamp(20px, 4vw, 40px);
 }
 
 .container-prose {
   width: 100%;
   max-width: var(--prose-w);
   margin: 0 auto;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: clamp(20px, 4vw, 32px);
+  padding-right: clamp(20px, 4vw, 32px);
 }
 
-/* Swiss Margin Grid */
+/* Editorial Margin Grid */
 .margin-section {
-  padding: 68px 0;
+  padding: var(--space-section) 0;
   border-top: 1px solid var(--rule);
 }
 
 .margin-grid {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 36px;
+  grid-template-columns: 204px minmax(0, 1fr);
+  gap: 44px;
   align-items: start;
 }
 
 .margin-rail {
   position: sticky;
-  top: calc(var(--nav-h) + 28px);
+  top: calc(var(--nav-h) + 36px);
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: baseline;
+  gap: 12px;
 }
 
 .rail-index {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--text-muted);
 }
 
 .rail-title {
-  font-size: 0.92rem;
+  font-family: var(--font-serif-zh);
+  font-size: 1.02rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--text);
 }
 
@@ -119,44 +136,68 @@ a {
   min-width: 0;
 }
 
-/* Minimal editorial link */
+/* Underline-wipe editorial link */
 .editorial-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 450;
   color: var(--text-secondary);
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--rule-strong);
-  transition:
-    color 0.2s var(--ease),
-    border-color 0.2s var(--ease);
+  padding-bottom: 3px;
+  transition: color 0.3s var(--ease);
+}
+
+.editorial-link::before,
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+}
+
+.editorial-link::before {
+  background-color: var(--rule-strong);
+}
+
+.editorial-link::after {
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.42s var(--ease);
 }
 
 .editorial-link svg {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   fill: currentColor;
-  transition: transform 0.2s var(--ease);
+  transition: transform 0.35s var(--ease);
 }
 
 .editorial-link:hover {
   color: var(--accent);
-  border-bottom-color: var(--accent);
+}
+
+.editorial-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
 }
 
 .editorial-link:hover svg {
-  transform: translate(1px, -1px);
+  transform: translate(2px, -1px);
 }
 
-/* Subtle progressive reveal */
+/* Calm scroll reveal with sibling stagger */
 html.has-reveal .reveal {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(12px);
   transition:
-    opacity 0.55s var(--ease),
-    transform 0.55s var(--ease);
+    opacity 0.85s var(--ease),
+    transform 0.85s var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
 }
 
 html.has-reveal .reveal.is-visible {
@@ -164,30 +205,101 @@ html.has-reveal .reveal.is-visible {
   transform: translateY(0);
 }
 
-/* Swiss Book Prose */
+/* Circular View Transition for theme switch */
+html.is-theme-transitioning::view-transition-old(root),
+html.is-theme-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.is-theme-transitioning::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.is-theme-transitioning::view-transition-new(root) {
+  z-index: 999;
+}
+
+/* Restrained spring follower dot (native OS cursor stays visible) */
+.custom-cursor-dot {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background-color: var(--cursor-dot);
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    width 0.32s var(--ease),
+    height 0.32s var(--ease),
+    margin 0.32s var(--ease),
+    opacity 0.28s var(--ease),
+    background-color 0.28s var(--ease);
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  html.has-custom-cursor .custom-cursor-dot {
+    display: block;
+  }
+}
+
+.custom-cursor-dot.is-visible {
+  opacity: 0.72;
+}
+
+.custom-cursor-dot.is-hover {
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  opacity: 0.22;
+}
+
+.custom-cursor-dot.is-pressed {
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  opacity: 0.45;
+}
+
+.custom-cursor-dot.is-hidden {
+  opacity: 0 !important;
+}
+
+/* Editorial Prose */
 .prose {
   color: var(--text-secondary);
-  font-size: 1rem;
-  line-height: 1.85;
+  font-size: 16.5px;
+  line-height: 1.9;
 }
 
 .prose > * + * {
-  margin-top: 1.25em;
+  margin-top: 1.35em;
 }
 
 .prose h2 {
-  margin-top: 2.2em;
+  margin-top: 2.4em;
   margin-bottom: 0.65em;
-  font-size: 1.32rem;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-family: var(--font-serif-zh);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--text);
 }
 
 .prose h3 {
-  margin-top: 1.65em;
+  margin-top: 1.8em;
   margin-bottom: 0.5em;
-  font-size: 1.08rem;
+  font-family: var(--font-serif-zh);
+  font-size: 1.18rem;
   font-weight: 600;
   color: var(--text);
 }
@@ -200,7 +312,8 @@ html.has-reveal .reveal.is-visible {
 .prose a {
   color: var(--text);
   border-bottom: 1px solid var(--accent);
-  transition: color 0.2s var(--ease);
+  padding-bottom: 1px;
+  transition: color 0.25s var(--ease);
 }
 
 .prose a:hover {
@@ -213,25 +326,26 @@ html.has-reveal .reveal.is-visible {
 }
 
 .prose li + li {
-  margin-top: 0.45em;
+  margin-top: 0.5em;
 }
 
 .prose li::marker {
-  color: var(--accent);
-  font-family: var(--font-mono);
+  color: var(--text-muted);
 }
 
 .prose blockquote {
-  padding: 10px 18px;
-  border-left: 2px solid var(--accent);
-  background-color: var(--surface);
+  padding: 6px 0 6px 22px;
+  border-left: 1.5px solid var(--accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.12rem;
   color: var(--text);
 }
 
 .prose code {
   font-family: var(--font-mono);
-  font-size: 0.86em;
-  padding: 1px 5px;
+  font-size: 0.85em;
+  padding: 2px 6px;
   border-radius: var(--radius);
   background-color: var(--surface);
   border: 1px solid var(--rule);
@@ -239,12 +353,13 @@ html.has-reveal .reveal.is-visible {
 }
 
 .prose pre {
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-radius: var(--radius);
   background-color: var(--surface) !important;
   border: 1px solid var(--rule);
+  box-shadow: var(--shadow-surface);
   overflow-x: auto;
-  line-height: 1.6;
+  line-height: 1.65;
   font-size: 0.86rem;
 }
 
@@ -257,19 +372,19 @@ html.has-reveal .reveal.is-visible {
 .prose hr {
   border: 0;
   border-top: 1px solid var(--rule);
-  margin: 2em 0;
+  margin: 2.5em 0;
 }
 
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
 .prose th,
 .prose td {
   text-align: left;
-  padding: 9px 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -278,118 +393,10 @@ html.has-reveal .reveal.is-visible {
   font-weight: 600;
 }
 
-/* Desktop-only Spring-Physics Custom Cursor (inspired by springy-cursor) */
-.custom-cursor-ring,
-.custom-cursor-dot {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 9999;
-  border-radius: 50%;
-  opacity: 0;
-  will-change: transform, width, height, opacity;
-}
-
-@media (any-hover: hover) and (any-pointer: fine) {
-  html.has-custom-cursor,
-  html.has-custom-cursor * {
-    cursor: none !important;
-  }
-
-  html.has-custom-cursor input:not([type="range"]),
-  html.has-custom-cursor textarea,
-  html.has-custom-cursor [contenteditable="true"] {
-    cursor: text !important;
-  }
-
-  html.has-custom-cursor .custom-cursor-ring,
-  html.has-custom-cursor .custom-cursor-dot {
-    display: block;
-  }
-}
-
-.custom-cursor-dot {
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  margin-top: -2.5px;
-  background-color: var(--cursor-dot);
-  transition: opacity 0.18s var(--ease);
-}
-
-.custom-cursor-ring {
-  width: 34px;
-  height: 34px;
-  margin-left: -17px;
-  margin-top: -17px;
-  border: 1px solid var(--cursor-ring);
-  background-color: transparent;
-  transition:
-    width 0.24s var(--ease),
-    height 0.24s var(--ease),
-    margin 0.24s var(--ease),
-    border-color 0.2s var(--ease),
-    background-color 0.2s var(--ease),
-    opacity 0.18s var(--ease);
-}
-
-.custom-cursor-ring.is-visible,
-.custom-cursor-dot.is-visible {
-  opacity: 1;
-}
-
-.custom-cursor-ring.is-hover {
-  width: 50px;
-  height: 50px;
-  margin-left: -25px;
-  margin-top: -25px;
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
-}
-
-.custom-cursor-ring.is-blend {
-  width: 92px;
-  height: 92px;
-  margin-left: -46px;
-  margin-top: -46px;
-  border-color: transparent;
-  background-color: #ffffff;
-  mix-blend-mode: difference;
-}
-
-.custom-cursor-dot.is-blend {
-  opacity: 0 !important;
-}
-
-.custom-cursor-ring.is-pressed {
-  width: 28px;
-  height: 28px;
-  margin-left: -14px;
-  margin-top: -14px;
-}
-
-.custom-cursor-ring.is-hover.is-pressed {
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
-  margin-top: -20px;
-}
-
-.custom-cursor-ring.is-hidden,
-.custom-cursor-dot.is-hidden {
-  opacity: 0 !important;
-}
-
-@media (max-width: 820px) {
-  .margin-section {
-    padding: 52px 0;
-  }
-
+@media (max-width: 860px) {
   .margin-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: 28px;
   }
 
   .margin-rail {
@@ -398,14 +405,12 @@ html.has-reveal .reveal.is-visible {
 }
 
 @media (max-width: 640px) {
-  .container,
-  .container-prose {
-    padding-left: 18px;
-    padding-right: 18px;
+  body {
+    font-size: 15px;
   }
 
-  .margin-section {
-    padding: 44px 0;
+  .prose {
+    font-size: 15.5px;
   }
 }
 
@@ -427,13 +432,7 @@ html.has-reveal .reveal.is-visible {
     transform: none !important;
   }
 
-  .custom-cursor-ring,
   .custom-cursor-dot {
     display: none !important;
-  }
-
-  html.has-custom-cursor,
-  html.has-custom-cursor * {
-    cursor: auto !important;
   }
 }

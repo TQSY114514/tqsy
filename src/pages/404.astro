@@ -6,16 +6,15 @@ import { siteConfig } from "../data/site";
 <BaseLayout title={`404 · ${siteConfig.title}`} description="页面未找到" noindex={true}>
   <section class="not-found">
     <div class="container not-found-inner">
-      <div class="not-found-kicker">ERROR // 404</div>
-      <h1 class="not-found-code" data-cursor="blend">404</h1>
-      <p class="not-found-text">这个页面不存在，或者已经在重构中被移除了。</p>
+      <h1 class="not-found-code">404<span class="not-found-dot" aria-hidden="true"></span></h1>
+      <p class="not-found-text">这一页大概飘去别处了。</p>
       <div class="not-found-actions">
         <a href="/" class="editorial-link">
           <span>回到首页</span>
           <svg aria-hidden="true"><use href="#icon-arrowRight"></use></svg>
         </a>
-        <a href="/blog/colophon" class="editorial-link">
-          <span>构建说明</span>
+        <a href="/blog" class="editorial-link">
+          <span>阅读笔记</span>
           <svg aria-hidden="true"><use href="#icon-arrowRight"></use></svg>
         </a>
       </div>
@@ -25,45 +24,49 @@ import { siteConfig } from "../data/site";
 
 <style>
   .not-found {
-    min-height: calc(100dvh - 180px);
+    min-height: calc(100svh - 180px);
     display: flex;
     align-items: center;
-    padding: 48px 0;
+    padding: 64px 0;
   }
 
   .not-found-inner {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
-  }
-
-  .not-found-kicker {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
-    color: var(--accent);
+    gap: 18px;
   }
 
   .not-found-code {
-    display: inline-block;
-    font-size: clamp(4.5rem, 12vw, 7.5rem);
-    font-weight: 800;
-    letter-spacing: -0.05em;
-    line-height: 0.94;
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 15vw, 10.5rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
     color: var(--text);
   }
 
+  .not-found-dot {
+    display: inline-block;
+    width: clamp(10px, 1.4vw, 18px);
+    height: clamp(10px, 1.4vw, 18px);
+    margin-left: 0.08em;
+    border-radius: 50%;
+    background-color: var(--accent-mark);
+  }
+
   .not-found-text {
+    font-family: var(--font-serif-zh);
     color: var(--text-secondary);
-    font-size: 0.95rem;
-    max-width: 380px;
+    font-size: 1.15rem;
     margin-bottom: 10px;
   }
 
   .not-found-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 24px;
   }
 </style>

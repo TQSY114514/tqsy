@@ -5,17 +5,19 @@ interface Props {
 
 const { currentPath = "/" } = Astro.props;
 const isHome = currentPath === "/";
+const isBlog = currentPath.startsWith("/blog");
 
 const navItems = [
-  { label: "简介", href: "/#about", section: "about" },
-  { label: "作品", href: "/#projects", section: "projects" },
-  { label: "索引", href: "/#links", section: "links" },
+  { href: isHome ? "#about" : "/#about", label: "简介", section: "about", active: false },
+  { href: isHome ? "#projects" : "/#projects", label: "作品", section: "projects", active: false },
+  { href: isHome ? "#links" : "/#links", label: "索引", section: "links", active: false },
+  { href: "/blog", label: "笔记", section: "", active: isBlog },
 ];
 ---
 
-<header class="site-header">
+<header class="site-header" id="siteHeader">
   <div class="container header-inner">
-    <a href="/" class="brand" aria-label="TQSY 首页">TQSY</a>
+    <a href={isHome ? "#top" : "/"} class="brand" aria-label="TQSY 首页">TQSY</a>
 
     <div class="header-right">
       <nav class="nav-desktop" aria-label="主导航">
@@ -23,8 +25,8 @@ const navItems = [
           navItems.map((item) => (
             <a
               href={item.href}
-              class="nav-link"
-              data-nav-section={item.section}
+              class:list={["nav-link", { "is-active": item.active }]}
+              data-nav-section={item.section || undefined}
             >
               {item.label}
             </a>
@@ -35,13 +37,24 @@ const navItems = [
       <div class="header-controls">
         <button
           type="button"
+          id="cmdTrigger"
+          class="cmd-trigger"
+          aria-label="打开快捷命令面板"
+          title="快捷命令 (⌘K / Ctrl+K)"
+        >
+          <span class="cmd-trigger-glyph">⌘</span>
+          <span>K</span>
+        </button>
+
+        <button
+          type="button"
           id="themeToggle"
           class="theme-btn"
-          aria-label="切换浅色主题"
-          title="切换深色 / 浅色"
+          aria-label="切换浅色或深色主题"
+          title="切换主题"
         >
-          <svg class="icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
           <svg class="icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+          <svg class="icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
         </button>
 
         <button
@@ -65,8 +78,8 @@ const navItems = [
         navItems.map((item) => (
           <a
             href={item.href}
-            class="mobile-nav-link"
-            data-nav-section={item.section}
+            class:list={["mobile-nav-link", { "is-active": item.active }]}
+            data-nav-section={item.section || undefined}
           >
             <span>{item.label}</span>
             <span class="mobile-nav-arrow" aria-hidden="true">→</span>
@@ -84,13 +97,20 @@ const navItems = [
     left: 0;
     right: 0;
     z-index: 100;
-    background-color: var(--nav-bg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--rule);
+    background-color: transparent;
+    border-bottom: 1px solid transparent;
     transition:
-      background-color 0.3s var(--ease),
-      border-color 0.3s var(--ease);
+      background-color 0.35s var(--ease),
+      border-color 0.35s var(--ease),
+      backdrop-filter 0.35s var(--ease);
+  }
+
+  .site-header.is-scrolled,
+  .site-header.is-menu-open {
+    background-color: var(--nav-bg);
+    backdrop-filter: blur(16px) saturate(130%);
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
+    border-bottom-color: var(--rule);
   }
 
   .header-inner {
@@ -102,33 +122,40 @@ const navItems = [
   }
 
   .brand {
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-family: var(--font-display);
+    font-size: 1.42rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1;
     color: var(--text);
     padding: 4px 0;
+    transition: opacity 0.25s var(--ease);
+  }
+
+  .brand:hover {
+    opacity: 0.72;
   }
 
   .header-right {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 24px;
   }
 
   .nav-desktop {
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 26px;
   }
 
   .nav-link {
     position: relative;
-    padding: 6px 0;
-    font-size: 0.85rem;
-    font-weight: 500;
+    padding: 4px 0;
+    font-size: 0.86rem;
+    font-weight: 450;
+    letter-spacing: 0.02em;
     color: var(--text-muted);
-    transition: color 0.2s var(--ease);
+    transition: color 0.25s var(--ease);
   }
 
   .nav-link::after {
@@ -136,12 +163,12 @@ const navItems = [
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -1px;
-    height: 1.5px;
+    bottom: 0;
+    height: 1px;
     background-color: var(--accent);
     transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.25s var(--ease);
+    transform-origin: right center;
+    transition: transform 0.38s var(--ease);
   }
 
   .nav-link:hover,
@@ -149,21 +176,54 @@ const navItems = [
     color: var(--text);
   }
 
+  .nav-link:hover::after,
   .nav-link.is-active::after {
     transform: scaleX(1);
+    transform-origin: left center;
   }
 
   .header-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+  }
+
+  .cmd-trigger {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background-color: var(--surface-hover);
+    box-shadow: inset 0 1px 0 0 var(--specular-soft);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition:
+      color 0.22s var(--ease),
+      border-color 0.22s var(--ease),
+      background-color 0.22s var(--ease);
+  }
+
+  .cmd-trigger:hover {
+    color: var(--text);
+    border-color: var(--rule-strong);
+  }
+
+  .cmd-trigger-glyph {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
   }
 
   .theme-btn,
   .menu-btn {
     width: 32px;
     height: 32px;
-    border-radius: var(--radius);
+    border-radius: 999px;
     border: 1px solid transparent;
     background: transparent;
     color: var(--text-secondary);
@@ -172,8 +232,8 @@ const navItems = [
     justify-content: center;
     cursor: pointer;
     transition:
-      color 0.2s var(--ease),
-      border-color 0.2s var(--ease);
+      color 0.25s var(--ease),
+      border-color 0.25s var(--ease);
   }
 
   .theme-btn:hover,
@@ -184,11 +244,12 @@ const navItems = [
 
   .theme-btn svg,
   .menu-btn svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     fill: currentColor;
   }
 
+  /* Dark mode shows sun (switch to light); light mode shows moon (switch to dark) */
   :global([data-theme="dark"]) .icon-moon,
   :global(:root:not([data-theme="light"])) .icon-moon {
     display: none;
@@ -217,7 +278,7 @@ const navItems = [
   .mobile-drawer {
     border-top: 1px solid var(--rule);
     background-color: var(--bg);
-    padding: 8px 0 14px;
+    padding: 8px 0 18px;
   }
 
   .mobile-drawer[hidden] {
@@ -233,11 +294,11 @@ const navItems = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 2px;
+    padding: 14px 2px;
     border-bottom: 1px solid var(--rule);
-    font-size: 0.92rem;
+    font-size: 0.96rem;
     color: var(--text-secondary);
-    transition: color 0.2s var(--ease);
+    transition: color 0.25s var(--ease);
   }
 
   .mobile-nav-link:last-child {
@@ -250,12 +311,16 @@ const navItems = [
   }
 
   .mobile-nav-arrow {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
   }
 
   @media (max-width: 767px) {
     .nav-desktop {
+      display: none;
+    }
+
+    .cmd-trigger {
       display: none;
     }
 
@@ -271,103 +336,189 @@ const navItems = [
   }
 </style>
 
-<script is:inline define:vars={{ isHome }}>
+<script is:inline>
   (() => {
-    const themeToggle = document.getElementById("themeToggle");
-    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-    const mobileDrawer = document.getElementById("mobileDrawer");
+    if (window.__tqsyNavBound) return;
+    window.__tqsyNavBound = true;
 
-    const syncThemeButton = (theme) => {
-      if (!themeToggle) return;
-      themeToggle.setAttribute(
-        "aria-label",
-        theme === "light" ? "切换深色主题" : "切换浅色主题"
-      );
-    };
-
-    const setTheme = (theme) => {
-      document.documentElement.dataset.theme = theme;
-      try {
-        localStorage.setItem("tqsy:theme", theme);
-      } catch {}
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) {
-        metaTheme.setAttribute("content", theme === "light" ? "#f4f2ec" : "#0a0a0b");
+    const initNavbar = () => {
+      if (window.__tqsyNavAbort) {
+        window.__tqsyNavAbort.abort();
       }
-      syncThemeButton(theme);
-    };
+      const controller = new AbortController();
+      window.__tqsyNavAbort = controller;
+      const { signal } = controller;
 
-    syncThemeButton(document.documentElement.dataset.theme || "dark");
+      const header = document.getElementById("siteHeader");
+      const cmdTrigger = document.getElementById("cmdTrigger");
+      const themeToggle = document.getElementById("themeToggle");
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileDrawer = document.getElementById("mobileDrawer");
 
-    themeToggle?.addEventListener("click", () => {
-      const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-      setTheme(current === "dark" ? "light" : "dark");
-    });
+      const syncScrolled = () => {
+        if (!header) return;
+        header.classList.toggle("is-scrolled", window.scrollY > 24);
+      };
+      syncScrolled();
+      window.addEventListener("scroll", syncScrolled, { passive: true, signal });
 
-    const closeDrawer = () => {
-      if (!mobileDrawer || !mobileMenuBtn) return;
-      mobileDrawer.hidden = true;
-      mobileMenuBtn.setAttribute("aria-expanded", "false");
-    };
-
-    mobileMenuBtn?.addEventListener("click", () => {
-      if (!mobileDrawer) return;
-      const open = mobileDrawer.hidden;
-      mobileDrawer.hidden = !open;
-      mobileMenuBtn.setAttribute("aria-expanded", String(open));
-    });
-
-    mobileDrawer?.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", closeDrawer);
-    });
-
-    const desktopMq = window.matchMedia("(min-width: 768px)");
-    desktopMq.addEventListener("change", (e) => {
-      if (e.matches) closeDrawer();
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeDrawer();
-    });
-
-    const initScrollspy = () => {
-      const sections = ["about", "projects", "links"]
-        .map((id) => document.getElementById(id))
-        .filter(Boolean);
-      const links = document.querySelectorAll(
-        ".nav-link[data-nav-section], .mobile-nav-link[data-nav-section]"
+      cmdTrigger?.addEventListener(
+        "click",
+        () => {
+          if (typeof window.__tqsyOpenCmd === "function") window.__tqsyOpenCmd();
+        },
+        { signal }
       );
 
-      if (sections.length === 0 || !("IntersectionObserver" in window)) return;
-
-      const updateActive = (activeId) => {
-        links.forEach((link) => {
-          const target = link.getAttribute("data-nav-section");
-          link.classList.toggle("is-active", target === activeId);
-        });
+      const syncThemeButton = (theme) => {
+        if (!themeToggle) return;
+        themeToggle.setAttribute(
+          "aria-label",
+          theme === "dark" ? "切换到浅色纸张主题" : "切换到深色主题"
+        );
       };
 
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-          if (visible[0]?.target?.id) {
-            updateActive(visible[0].target.id);
+      const applyTheme = (theme) => {
+        document.documentElement.dataset.theme = theme;
+        try {
+          localStorage.setItem("tqsy:theme", theme);
+        } catch {}
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute("content", theme === "dark" ? "#0b0b0d" : "#f4f1ea");
+        }
+        syncThemeButton(theme);
+        window.dispatchEvent(new CustomEvent("tqsy:theme-change", { detail: { theme } }));
+      };
+
+      syncThemeButton(document.documentElement.dataset.theme || "dark");
+
+      themeToggle?.addEventListener(
+        "click",
+        () => {
+          const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+          const next = current === "dark" ? "light" : "dark";
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          if (!document.startViewTransition || reduced) {
+            applyTheme(next);
+            return;
           }
+
+          const rect = themeToggle.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+          );
+
+          document.documentElement.classList.add("is-theme-transitioning");
+          const transition = document.startViewTransition(() => {
+            applyTheme(next);
+          });
+
+          transition.ready
+            .then(() => {
+              document.documentElement.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${endRadius}px at ${x}px ${y}px)`,
+                  ],
+                },
+                {
+                  duration: 550,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  pseudoElement: "::view-transition-new(root)",
+                }
+              );
+            })
+            .catch(() => {});
+
+          transition.finished.finally(() => {
+            document.documentElement.classList.remove("is-theme-transitioning");
+          });
         },
-        { rootMargin: "-25% 0px -58% 0px", threshold: [0.05, 0.2, 0.5] }
+        { signal }
       );
 
-      sections.forEach((section) => observer.observe(section));
+      const closeDrawer = () => {
+        if (!mobileDrawer || !mobileMenuBtn || !header) return;
+        mobileDrawer.hidden = true;
+        mobileMenuBtn.setAttribute("aria-expanded", "false");
+        header.classList.remove("is-menu-open");
+      };
+
+      mobileMenuBtn?.addEventListener(
+        "click",
+        () => {
+          if (!mobileDrawer || !header) return;
+          const open = mobileDrawer.hidden;
+          mobileDrawer.hidden = !open;
+          mobileMenuBtn.setAttribute("aria-expanded", String(open));
+          header.classList.toggle("is-menu-open", open);
+        },
+        { signal }
+      );
+
+      mobileDrawer?.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", closeDrawer, { signal });
+      });
+
+      const desktopMq = window.matchMedia("(min-width: 768px)");
+      desktopMq.addEventListener(
+        "change",
+        (e) => {
+          if (e.matches) closeDrawer();
+        },
+        { signal }
+      );
+
+      window.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.key === "Escape") closeDrawer();
+        },
+        { signal }
+      );
+
+      // Scrollspy on homepage
+      const isHome = window.location.pathname === "/" || window.location.pathname === "/index.html";
+      if (isHome && "IntersectionObserver" in window) {
+        const sections = ["about", "projects", "links"]
+          .map((id) => document.getElementById(id))
+          .filter(Boolean);
+        const links = document.querySelectorAll(
+          ".nav-link[data-nav-section], .mobile-nav-link[data-nav-section]"
+        );
+
+        if (sections.length > 0 && links.length > 0) {
+          const updateActive = (activeId) => {
+            links.forEach((link) => {
+              const target = link.getAttribute("data-nav-section");
+              link.classList.toggle("is-active", target === activeId);
+            });
+          };
+
+          const observer = new IntersectionObserver(
+            (entries) => {
+              const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+              if (visible[0]?.target?.id) {
+                updateActive(visible[0].target.id);
+              }
+            },
+            { rootMargin: "-28% 0px -55% 0px", threshold: [0.05, 0.2, 0.45] }
+          );
+
+          sections.forEach((section) => observer.observe(section));
+          signal.addEventListener("abort", () => observer.disconnect());
+        }
+      }
     };
 
-    if (isHome) {
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initScrollspy, { once: true });
-      } else {
-        initScrollspy();
-      }
-    }
+    document.addEventListener("astro:page-load", initNavbar);
   })();
 </script>

@@ -1,9 +1,20 @@
 ---
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/noto-serif-sc/400.css";
+import "@fontsource/noto-serif-sc/600.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/tokens.css";
 import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
 import { allIcons } from "../data/icons";
 import { siteConfig } from "../data/site";
 import Navbar from "../components/Navbar.astro";
+import CommandPalette from "../components/CommandPalette.astro";
 import MusicPlayer from "../components/MusicPlayer.astro";
 import CustomCursor from "../components/CustomCursor.astro";
 
@@ -26,7 +37,7 @@ const {
 } = Astro.props;
 
 const canonicalUrl = new URL(currentPath, siteConfig.siteUrl).toString();
-const ogImageUrl = new URL(siteConfig.avatar, siteConfig.siteUrl).toString();
+const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
 ---
 
 <!doctype html>
@@ -36,26 +47,42 @@ const ogImageUrl = new URL(siteConfig.avatar, siteConfig.siteUrl).toString();
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
 
+    <meta name="theme-color" content="#0b0b0d" />
+
     <script is:inline>
       (() => {
-        let theme = "dark";
-        try {
-          const saved = localStorage.getItem("tqsy:theme");
-          if (saved === "light" || saved === "dark") theme = saved;
-        } catch {}
-        document.documentElement.dataset.theme = theme;
+        const resolveTheme = () => {
+          try {
+            const saved = localStorage.getItem("tqsy:theme");
+            if (saved === "light" || saved === "dark") return saved;
+          } catch {}
+          // Dark obsidian default for precision Design Engineering aesthetic
+          return "dark";
+        };
+
+        const applyTheme = (theme) => {
+          document.documentElement.dataset.theme = theme;
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute("content", theme === "dark" ? "#0b0b0d" : "#f4f1ea");
+          }
+        };
+
+        applyTheme(resolveTheme());
+
+        if (!window.__tqsyThemeBound) {
+          window.__tqsyThemeBound = true;
+          document.addEventListener("astro:after-swap", () => {
+            applyTheme(resolveTheme());
+          });
+        }
       })();
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-    />
+    <ClientRouter />
+
     <link rel="preconnect" href="https://videotourl.com" crossorigin />
 
-    <meta name="theme-color" content="#0a0a0b" />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" href={siteConfig.avatar} />
@@ -71,6 +98,7 @@ const ogImageUrl = new URL(siteConfig.avatar, siteConfig.siteUrl).toString();
     <meta property="og:site_name" content={siteConfig.title} />
     <meta property="og:locale" content="zh_CN" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
@@ -95,76 +123,105 @@ const ogImageUrl = new URL(siteConfig.avatar, siteConfig.siteUrl).toString();
 
     <footer class="site-footer">
       <div class="container footer-row">
-        <span class="footer-copy">© 2026 TQSY · REV.2026</span>
+        <div class="footer-left">
+          <a href="/" class="footer-sig">TQSY<span class="footer-dot" aria-hidden="true"></span></a>
+          <span class="footer-copy">© 2027 天气圣盐</span>
+        </div>
         <nav class="footer-links" aria-label="页脚链接">
+          <a href="/blog" class="footer-link">笔记</a>
+          <a href="/blog/colophon" class="footer-link">构建说明</a>
           <a
-            href="https://github.com/TQSY114514/springy-cursor"
+            href={siteConfig.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
+            class="footer-link"
           >
-            <span>cursor: springy-cursor</span>
-          </a>
-          <a href="/blog/colophon">构建说明</a>
-          <a href={siteConfig.repoUrl} target="_blank" rel="noopener noreferrer">
-            <span>GitHub</span>
+            <span>源码</span>
             <svg aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
           </a>
         </nav>
       </div>
     </footer>
 
+    <CommandPalette />
     <MusicPlayer />
     <CustomCursor />
 
     <script is:inline>
       (() => {
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) {
-          metaTheme.setAttribute(
-            "content",
-            document.documentElement.dataset.theme === "light" ? "#f4f2ec" : "#0a0a0b"
-          );
-        }
+        if (window.__tqsyRevealBound) return;
+        window.__tqsyRevealBound = true;
 
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const targets = Array.from(document.querySelectorAll(".reveal"));
-        if (targets.length === 0) return;
+        let revealObserver = null;
 
-        if (reduced || !("IntersectionObserver" in window)) {
-          targets.forEach((el) => el.classList.add("is-visible"));
-          return;
-        }
-
-        document.documentElement.classList.add("has-reveal");
-        const showElement = (el) => el.classList.add("is-visible");
-
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
-                showElement(entry.target);
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
-        );
-
-        targets.forEach((el) => {
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.95) {
-            showElement(el);
-          } else {
-            observer.observe(el);
+        const initReveals = () => {
+          if (revealObserver) {
+            revealObserver.disconnect();
+            revealObserver = null;
           }
-        });
 
-        setTimeout(() => {
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const targets = Array.from(document.querySelectorAll(".reveal"));
+          if (targets.length === 0) return;
+
+          if (reduced || !("IntersectionObserver" in window)) {
+            targets.forEach((el) => el.classList.add("is-visible"));
+            return;
+          }
+
+          document.documentElement.classList.add("has-reveal");
+
+          const byParent = new Map();
+          targets.forEach((el) => {
+            const parent = el.parentElement;
+            const list = byParent.get(parent) || [];
+            list.push(el);
+            byParent.set(parent, list);
+          });
+          byParent.forEach((list) => {
+            list.forEach((el, idx) => {
+              el.style.setProperty("--reveal-delay", `${Math.min(idx, 5) * 60}ms`);
+            });
+          });
+
+          const showElement = (el) => el.classList.add("is-visible");
+
+          revealObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+                  showElement(entry.target);
+                  revealObserver?.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.05, rootMargin: "0px 0px -30px 0px" }
+          );
+
           targets.forEach((el) => {
             const rect = el.getBoundingClientRect();
-            if (rect.top < window.innerHeight) showElement(el);
+            if (rect.top < window.innerHeight * 0.94) {
+              showElement(el);
+            } else {
+              revealObserver.observe(el);
+            }
           });
-        }, 1000);
+
+          setTimeout(() => {
+            targets.forEach((el) => {
+              const rect = el.getBoundingClientRect();
+              if (rect.top < window.innerHeight) showElement(el);
+            });
+          }, 1200);
+        };
+
+        document.addEventListener("astro:page-load", initReveals);
+        document.addEventListener("astro:before-swap", () => {
+          if (revealObserver) {
+            revealObserver.disconnect();
+            revealObserver = null;
+          }
+        });
       })();
     </script>
   </body>
@@ -177,38 +234,66 @@ const ogImageUrl = new URL(siteConfig.avatar, siteConfig.siteUrl).toString();
 
   .site-footer {
     border-top: 1px solid var(--rule);
-    padding: 36px 0 92px;
+    padding: 40px 0 96px;
   }
 
   .footer-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
+    gap: 16px;
+  }
+
+  .footer-left {
+    display: inline-flex;
+    align-items: baseline;
     gap: 14px;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+  }
+
+  .footer-sig {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  .footer-dot {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin-left: 2px;
+    border-radius: 50%;
+    background-color: var(--accent-mark);
+    vertical-align: baseline;
+  }
+
+  .footer-copy {
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
 
   .footer-links {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 24px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
   }
 
-  .footer-links a {
+  .footer-link {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    transition: color 0.2s var(--ease);
+    transition: color 0.25s var(--ease);
   }
 
-  .footer-links a:hover {
+  .footer-link:hover {
     color: var(--accent);
   }
 
-  .footer-links svg {
+  .footer-link svg {
     width: 12px;
     height: 12px;
     fill: currentColor;
