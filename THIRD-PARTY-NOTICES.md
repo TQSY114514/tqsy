@@ -33,3 +33,26 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+---
+
+## 开源字体 / Self-Hosted Fonts (SIL OFL 1.1)
+
+站点通过 Fontsource 自托管以下开源字体，均遵循 **SIL Open Font License 1.1**（`OFL-1.1`）：
+
+- `@fontsource/instrument-serif`（`5.3.1`）— <https://fontsource.org/fonts/instrument-serif>
+- `@fontsource/noto-serif-sc`（`5.3.2`）— <https://fontsource.org/fonts/noto-serif-sc>
+- `@fontsource/inter`（`5.3.2`）— <https://fontsource.org/fonts/inter>
+- `@fontsource/ibm-plex-mono`（`5.3.2`）— <https://fontsource.org/fonts/ibm-plex-mono>
+
+---
+
+## 非 MIT 音乐与视觉素材 / Non-MIT Media & Assets
+
+以下资源**不属于**本仓库的 MIT License 授权范围，其版权归各自原作者与相关权利方所有，仅用于本站点个人非商业展示与欣赏：
+
+- **背景音乐**：《橙交差点》（`marasy feat. 初音ミク`，收录于专辑《空想メモライズ》），通过 `src/data/site.ts` 中的外部音频链接流式播放。
+- **专辑封面**：`public/cover.jpg`
+- **个人头像**：`public/avatar.jpg`
+
+如果您是上述内容的版权方并希望撤下，请通过 `tqishengyan@gmail.com` 联系，我将在收到通知后尽快移除。
