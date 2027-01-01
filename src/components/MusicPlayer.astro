@@ -12,10 +12,10 @@ import { musicTrack } from "../data/site";
   <div class="deck-glow" aria-hidden="true"></div>
 
   <!-- Collapsed compact capsule -->
-  <div class="deck-collapsed-row">
+  <div class="deck-collapsed-row" id="deckCollapsedRow">
     <button
       type="button"
-      class="deck-cover-btn"
+      class="deck-expand-hit"
       id="playerToggle"
       aria-label="展开音乐播放器"
       aria-expanded="false"
@@ -29,13 +29,12 @@ import { musicTrack } from "../data/site";
         height="26"
         decoding="async"
       />
+      <span class="mini-eq" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
     </button>
-
-    <div class="mini-eq" aria-hidden="true">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
 
     <button
       type="button"
@@ -54,15 +53,6 @@ import { musicTrack } from "../data/site";
     <div class="deck-pane-control">
       <div class="deck-control-top">
         <span class="deck-time tabular" id="timeCurrent">00:00</span>
-        <button
-          type="button"
-          class="deck-collapse-btn"
-          id="playerCollapse"
-          aria-label="折叠音乐播放器"
-          title="折叠"
-        >
-          <svg aria-hidden="true"><use href="#icon-chevronDown"></use></svg>
-        </button>
       </div>
 
       <div class="deck-control-mid">
@@ -70,8 +60,8 @@ import { musicTrack } from "../data/site";
           src={musicTrack.cover}
           class="deck-cover-lg"
           alt={`${musicTrack.artist} 封面`}
-          width="36"
-          height="36"
+          width="38"
+          height="38"
           decoding="async"
         />
         <button
@@ -103,9 +93,20 @@ import { musicTrack } from "../data/site";
     </div>
 
     <div class="deck-pane-info">
-      <div class="deck-track-info">
-        <span class="deck-title">{musicTrack.title}</span>
-        <span class="deck-artist">{musicTrack.artist}</span>
+      <div class="deck-info-head">
+        <div class="deck-track-info">
+          <span class="deck-title">{musicTrack.title}</span>
+          <span class="deck-artist">{musicTrack.artist}</span>
+        </div>
+        <button
+          type="button"
+          class="deck-collapse-btn"
+          id="playerCollapse"
+          aria-label="收起音乐播放器"
+          title="收起 (Esc)"
+        >
+          <svg aria-hidden="true"><use href="#icon-chevronDown"></use></svg>
+        </button>
       </div>
 
       <div class="viz-stage" aria-hidden="true">
@@ -137,19 +138,30 @@ import { musicTrack } from "../data/site";
     position: fixed;
     right: clamp(14px, 2.5vw, 24px);
     bottom: clamp(14px, 2.5vw, 24px);
+    width: min(322px, calc(100vw - 28px));
+    height: 122px;
     z-index: 90;
     user-select: none;
     overflow: hidden;
-    border-radius: 999px;
+    border-radius: 14px;
     border: 1px solid var(--rule-strong);
     background-color: var(--glass-bg);
     backdrop-filter: blur(18px) saturate(135%);
     -webkit-backdrop-filter: blur(18px) saturate(135%);
     box-shadow: var(--shadow-float);
     transition:
-      border-radius 0.38s var(--ease),
+      width 0.42s var(--ease),
+      height 0.42s var(--ease),
+      border-radius 0.42s var(--ease),
       border-color 0.25s var(--ease),
       background-color 0.35s var(--ease);
+    will-change: width, height, border-radius;
+  }
+
+  .audio-deck.is-collapsed {
+    width: 96px;
+    height: 40px;
+    border-radius: 999px;
   }
 
   .audio-deck::before {
@@ -161,12 +173,7 @@ import { musicTrack } from "../data/site";
     height: 1px;
     background: linear-gradient(90deg, transparent, var(--specular), transparent);
     pointer-events: none;
-    z-index: 3;
-  }
-
-  .audio-deck:not(.is-collapsed) {
-    border-radius: 14px;
-    width: 318px;
+    z-index: 4;
   }
 
   /* Ambient glow mode layer */
@@ -194,33 +201,52 @@ import { musicTrack } from "../data/site";
   }
 
   @keyframes glowBreath {
-    from {
-      opacity: 0.52;
-    }
-    to {
-      opacity: 1;
-    }
+    from { opacity: 0.52; }
+    to { opacity: 1; }
   }
 
-  /* Collapsed capsule */
+  /* Smooth layered cross-fade (no display:none snap!) */
   .deck-collapsed-row {
+    position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 8px 6px 6px;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 6px;
+    z-index: 2;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.94);
+    pointer-events: none;
+    transition:
+      opacity 0.22s var(--ease),
+      transform 0.32s var(--ease),
+      visibility 0s linear 0.22s;
   }
 
-  .audio-deck:not(.is-collapsed) .deck-collapsed-row {
-    display: none;
+  .audio-deck.is-collapsed .deck-collapsed-row {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    pointer-events: auto;
+    transition:
+      opacity 0.28s var(--ease) 0.12s,
+      transform 0.36s var(--ease) 0.06s,
+      visibility 0s linear 0s;
   }
 
-  .deck-cover-btn {
+  .deck-expand-hit {
+    flex: 1;
+    height: 100%;
     border: 0;
-    padding: 0;
+    padding: 0 4px 0 0;
     background: transparent;
-    cursor: pointer;
     display: inline-flex;
-    border-radius: 50%;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    border-radius: 999px;
   }
 
   .deck-cover-mini {
@@ -230,11 +256,12 @@ import { musicTrack } from "../data/site";
     object-fit: cover;
     border: 1px solid var(--rule);
     filter: saturate(0.9);
+    flex-shrink: 0;
     transition: filter 0.3s var(--ease);
   }
 
-  .deck-cover-btn:hover .deck-cover-mini {
-    filter: saturate(1.08);
+  .deck-expand-hit:hover .deck-cover-mini {
+    filter: saturate(1.1);
   }
 
   .mini-eq {
@@ -242,7 +269,6 @@ import { musicTrack } from "../data/site";
     align-items: center;
     gap: 2.5px;
     height: 14px;
-    padding: 0 2px;
   }
 
   .mini-eq span {
@@ -269,12 +295,8 @@ import { musicTrack } from "../data/site";
   }
 
   @keyframes eqPulse {
-    from {
-      height: 3px;
-    }
-    to {
-      height: 13px;
-    }
+    from { height: 3px; }
+    to { height: 13px; }
   }
 
   .deck-play-mini {
@@ -288,6 +310,7 @@ import { musicTrack } from "../data/site";
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    flex-shrink: 0;
     transition:
       color 0.22s var(--ease),
       border-color 0.22s var(--ease),
@@ -309,22 +332,37 @@ import { musicTrack } from "../data/site";
 
   /* Expanded split optical glass card */
   .deck-expanded {
-    position: relative;
+    position: absolute;
+    inset: 0;
     z-index: 1;
-    display: none;
-    grid-template-columns: 118px minmax(0, 1fr);
-    min-height: 116px;
+    display: grid;
+    grid-template-columns: 114px minmax(0, 1fr);
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    pointer-events: auto;
+    transition:
+      opacity 0.28s var(--ease) 0.14s,
+      transform 0.36s var(--ease) 0.08s,
+      visibility 0s linear 0s;
   }
 
-  .audio-deck:not(.is-collapsed) .deck-expanded {
-    display: grid;
+  .audio-deck.is-collapsed .deck-expanded {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.96);
+    pointer-events: none;
+    transition:
+      opacity 0.18s var(--ease),
+      transform 0.26s var(--ease),
+      visibility 0s linear 0.18s;
   }
 
   .deck-pane-control {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     padding: 12px;
     background-color: var(--glass-pane);
     border-right: 1px solid var(--rule);
@@ -334,7 +372,6 @@ import { musicTrack } from "../data/site";
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
   }
 
   .deck-time {
@@ -342,33 +379,6 @@ import { musicTrack } from "../data/site";
     font-size: 0.72rem;
     color: var(--text-secondary);
     letter-spacing: 0.04em;
-  }
-
-  .deck-collapse-btn {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    border: 0;
-    background: transparent;
-    color: var(--text-muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition:
-      color 0.2s var(--ease),
-      background-color 0.2s var(--ease);
-  }
-
-  .deck-collapse-btn:hover {
-    color: var(--text);
-    background-color: var(--surface-hover);
-  }
-
-  .deck-collapse-btn svg {
-    width: 14px;
-    height: 14px;
-    fill: currentColor;
   }
 
   .deck-control-mid {
@@ -467,8 +477,16 @@ import { musicTrack } from "../data/site";
     flex-direction: column;
     justify-content: space-between;
     gap: 8px;
-    padding: 12px 13px;
+    padding: 11px 12px 12px 13px;
     background-color: var(--glass-clear);
+    min-width: 0;
+  }
+
+  .deck-info-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
     min-width: 0;
   }
 
@@ -481,7 +499,7 @@ import { musicTrack } from "../data/site";
 
   .deck-title {
     font-family: var(--font-serif-zh);
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     font-weight: 600;
     line-height: 1.25;
     color: var(--text);
@@ -496,6 +514,37 @@ import { musicTrack } from "../data/site";
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .deck-collapse-btn {
+    width: 24px;
+    height: 24px;
+    margin: -2px -2px 0 0;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+  }
+
+  .deck-collapse-btn:hover {
+    color: var(--text);
+    border-color: var(--rule);
+    background-color: var(--surface-hover);
+  }
+
+  .deck-collapse-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
   }
 
   /* Multi-mode visualizer stage */
@@ -570,21 +619,13 @@ import { musicTrack } from "../data/site";
   .viz-dots span:nth-child(10), .viz-lines span:nth-child(10) { animation-delay: 0.38s; animation-duration: 0.94s; }
 
   @keyframes dotWave {
-    from {
-      transform: translateY(4px) scale(0.75);
-    }
-    to {
-      transform: translateY(-4px) scale(1.22);
-    }
+    from { transform: translateY(4px) scale(0.75); }
+    to { transform: translateY(-4px) scale(1.22); }
   }
 
   @keyframes lineWave {
-    from {
-      height: 3px;
-    }
-    to {
-      height: 16px;
-    }
+    from { height: 3px; }
+    to { height: 16px; }
   }
 
   .viz-switcher {
@@ -639,10 +680,11 @@ import { musicTrack } from "../data/site";
     color: #d96b6b;
   }
 
-  @media (max-width: 420px) {
-    .audio-deck:not(.is-collapsed) {
-      width: calc(100vw - 28px);
-      max-width: 318px;
+  @media (prefers-reduced-motion: reduce) {
+    .audio-deck,
+    .deck-collapsed-row,
+    .deck-expanded {
+      transition: none !important;
     }
   }
 </style>
@@ -657,6 +699,7 @@ import { musicTrack } from "../data/site";
     const playBtnMain = document.getElementById("playBtnMain");
     const toggleBtn = document.getElementById("playerToggle");
     const collapseBtn = document.getElementById("playerCollapse");
+    const deckCollapsedRow = document.getElementById("deckCollapsedRow");
     const deckExpanded = document.getElementById("deckExpanded");
     const playerCard = document.getElementById("playerCard");
     const progressFill = document.getElementById("progressFill");
@@ -681,6 +724,7 @@ import { musicTrack } from "../data/site";
     const applyCollapsed = (collapsed) => {
       playerCard.classList.toggle("is-collapsed", collapsed);
       toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      deckCollapsedRow?.setAttribute("aria-hidden", String(!collapsed));
       deckExpanded?.setAttribute("aria-hidden", String(collapsed));
       progressSlider.setAttribute("tabindex", collapsed ? "-1" : "0");
     };
@@ -908,6 +952,11 @@ import { musicTrack } from "../data/site";
         tag === "SELECT" ||
         activeEl?.isContentEditable
       ) {
+        return;
+      }
+
+      if (e.key === "Escape" && !playerCard.classList.contains("is-collapsed") && playerCard.contains(activeEl)) {
+        setCollapsed(true);
         return;
       }
 

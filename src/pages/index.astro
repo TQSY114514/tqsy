@@ -43,11 +43,18 @@ const jsonLd = {
   },
 };
 
+const categoryCounts = {
+  all: enrichedProjects.length,
+  ai: enrichedProjects.filter((p) => p.category === "ai").length,
+  plugin: enrichedProjects.filter((p) => p.category === "plugin").length,
+  creative: enrichedProjects.filter((p) => p.category === "creative").length,
+};
+
 const filterTabs = [
-  { id: "all", label: "全部" },
-  { id: "ai", label: "AI 工具" },
-  { id: "plugin", label: "插件" },
-  { id: "creative", label: "创意" },
+  { id: "all", label: "全部", count: categoryCounts.all },
+  { id: "ai", label: "AI 工具", count: categoryCounts.ai },
+  { id: "plugin", label: "插件", count: categoryCounts.plugin },
+  { id: "creative", label: "代码 PV", count: categoryCounts.creative },
 ] as const;
 ---
 
@@ -148,18 +155,21 @@ const filterTabs = [
 
       <div class="margin-body">
         <div class="filter-bar reveal" role="group" aria-label="按分类筛选作品">
-          {
-            filterTabs.map((tab, idx) => (
-              <button
-                type="button"
-                class:list={["filter-tab", { "is-active": idx === 0 }]}
-                data-filter={tab.id}
-                aria-pressed={idx === 0 ? "true" : "false"}
-              >
-                {tab.label}
-              </button>
-            ))
-          }
+          <div class="filter-track">
+            {
+              filterTabs.map((tab, idx) => (
+                <button
+                  type="button"
+                  class:list={["filter-tab", { "is-active": idx === 0 }]}
+                  data-filter={tab.id}
+                  aria-pressed={idx === 0 ? "true" : "false"}
+                >
+                  <span>{tab.label}</span>
+                  <span class="filter-count tabular">{tab.count}</span>
+                </button>
+              ))
+            }
+          </div>
         </div>
 
         <div class="projects-stage" id="projectsStage">
@@ -305,7 +315,10 @@ const filterTabs = [
         </div>
 
         <div class="contact-block reveal">
-          <p class="contact-prompt">写信，或者来 GitHub 找我。</p>
+          <div class="contact-head">
+            <span class="contact-prompt">联系</span>
+            <span class="contact-hint">点击复制邮箱</span>
+          </div>
 
           <button
             type="button"
@@ -626,35 +639,38 @@ const filterTabs = [
 
   /* ---------------- ii. Projects ---------------- */
   .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
     margin-bottom: 36px;
   }
 
+  .filter-track {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background-color: var(--surface-hover);
+    box-shadow: inset 0 1px 0 0 var(--specular-soft);
+  }
+
   .filter-tab {
-    position: relative;
-    padding: 4px 0;
-    border: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
     background: transparent;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     font-weight: 450;
     color: var(--text-muted);
     cursor: pointer;
-    transition: color 0.25s var(--ease);
-  }
-
-  .filter-tab::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -2px;
-    height: 1px;
-    background-color: var(--accent);
-    transform: scaleX(0);
-    transform-origin: right center;
-    transition: transform 0.35s var(--ease);
+    transition:
+      color 0.22s var(--ease),
+      background-color 0.22s var(--ease),
+      border-color 0.22s var(--ease),
+      box-shadow 0.22s var(--ease);
   }
 
   .filter-tab:hover {
@@ -662,20 +678,31 @@ const filterTabs = [
   }
 
   .filter-tab.is-active {
+    color: var(--text);
+    background-color: var(--surface-elevated);
+    border-color: var(--rule-strong);
+    box-shadow:
+      inset 0 1px 0 0 var(--specular-soft),
+      0 2px 8px rgba(0, 0, 0, 0.16);
+  }
+
+  .filter-count {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    transition: color 0.22s var(--ease);
+  }
+
+  .filter-tab.is-active .filter-count {
     color: var(--accent);
   }
 
-  .filter-tab.is-active::after {
-    transform: scaleX(1);
-    transform-origin: left center;
-  }
-
   .projects-stage {
-    transition: opacity 0.28s var(--ease);
+    transition: opacity 0.24s var(--ease);
   }
 
   .projects-stage.is-filtering {
-    opacity: 0.25;
+    opacity: 0.22;
   }
 
   /* Optical Gallery Cards */
@@ -687,10 +714,32 @@ const filterTabs = [
     perspective: 1200px;
   }
 
+  .gallery-grid.is-single {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 36px;
+  }
+
+  @media (min-width: 820px) {
+    .gallery-grid.is-single .gallery-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 36px;
+      align-items: center;
+    }
+  }
+
   .gallery-grid[hidden],
   .catalogue[hidden],
   .project-card[hidden] {
     display: none;
+  }
+
+  .catalogue.is-first {
+    border-top: 0;
+  }
+
+  .catalogue.is-first .cat-row:first-child {
+    padding-top: 6px;
   }
 
   .gallery-card {
@@ -1044,10 +1093,21 @@ const filterTabs = [
     gap: 18px;
   }
 
+  .contact-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
   .contact-prompt {
-    font-family: var(--font-serif-zh);
-    font-size: 1.05rem;
-    color: var(--text-secondary);
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .contact-hint {
+    font-size: 0.82rem;
+    color: var(--text-muted);
   }
 
   .primary-email-btn {
@@ -1372,13 +1432,16 @@ const filterTabs = [
             if (match) card.classList.add("is-visible");
           });
 
+          let visibleFeatured = 0;
           if (featuredGrid) {
-            featuredGrid.hidden =
-              featuredGrid.querySelectorAll(".project-card:not([hidden])").length === 0;
+            visibleFeatured = featuredGrid.querySelectorAll(".project-card:not([hidden])").length;
+            featuredGrid.hidden = visibleFeatured === 0;
+            featuredGrid.classList.toggle("is-single", visibleFeatured === 1);
           }
           if (secondaryGrid) {
-            secondaryGrid.hidden =
-              secondaryGrid.querySelectorAll(".project-card:not([hidden])").length === 0;
+            const visibleSecondary = secondaryGrid.querySelectorAll(".project-card:not([hidden])").length;
+            secondaryGrid.hidden = visibleSecondary === 0;
+            secondaryGrid.classList.toggle("is-first", visibleFeatured === 0);
           }
 
           if (projectsStage) projectsStage.classList.remove("is-filtering");
