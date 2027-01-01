@@ -720,7 +720,7 @@ const filterTabs = [
   }
 
   @media (min-width: 820px) {
-    .gallery-grid.is-single .gallery-card {
+    .gallery-grid.is-single .gallery-card:not([hidden]) {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       gap: 36px;
