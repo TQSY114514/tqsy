@@ -47,6 +47,8 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
 
+    <meta name="theme-color" content="#0b0b0d" />
+
     <script is:inline>
       (() => {
         const resolveTheme = () => {
@@ -81,7 +83,6 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
 
     <link rel="preconnect" href="https://videotourl.com" crossorigin />
 
-    <meta name="theme-color" content="#0b0b0d" />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" href={siteConfig.avatar} />

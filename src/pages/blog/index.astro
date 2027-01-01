@@ -155,10 +155,14 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
     display: grid;
     grid-template-columns: 112px minmax(0, 1fr) auto;
     gap: 24px;
-    padding: 28px 0;
+    padding: 28px 12px;
+    margin: 0 -12px;
+    border-radius: 6px;
     border-bottom: 1px solid var(--rule);
     align-items: baseline;
-    transition: opacity 0.35s var(--ease);
+    transition:
+      background-color 0.25s var(--ease),
+      border-bottom-color 0.25s var(--ease);
   }
 
   .post-row[hidden] {
@@ -166,8 +170,9 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
   }
 
   @media (hover: hover) {
-    .posts-ledger:hover .post-row:not(:hover) {
-      opacity: 0.42;
+    .post-row:hover {
+      background-color: var(--surface-hover);
+      border-bottom-color: var(--rule-strong);
     }
 
     .post-row:hover .post-title,

@@ -274,7 +274,12 @@
         accent: i % 13 === 0,
       }));
 
-      let mode = "sphere";
+      const initialMode =
+        window.__tqsyPendingDotMode && ["sphere", "wave", "ring"].includes(window.__tqsyPendingDotMode)
+          ? window.__tqsyPendingDotMode
+          : "sphere";
+      window.__tqsyPendingDotMode = null;
+      let mode = initialMode;
       let width = 360;
       let height = 360;
       let dpr = 1;
@@ -464,14 +469,31 @@
 
       const loop = (now) => {
         if (document.hidden) {
-          lastFrame = now;
-          rafId = requestAnimationFrame(loop);
+          rafId = null;
           return;
         }
         const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
         lastFrame = now;
         drawFrame(dt);
         rafId = requestAnimationFrame(loop);
+      };
+
+      const startLoop = () => {
+        if (reduced || document.hidden || rafId !== null) return;
+        lastFrame = performance.now();
+        rafId = requestAnimationFrame(loop);
+      };
+
+      const stopLoop = () => {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+
+      const onVisibilityChange = () => {
+        if (document.hidden) stopLoop();
+        else startLoop();
       };
 
       const onPointerMove = (e) => {
@@ -505,26 +527,27 @@
       canvas.addEventListener("pointerleave", onPointerLeave, { passive: true });
       window.addEventListener("tqsy:audio-state", onAudioState);
       window.addEventListener("tqsy:theme-change", onThemeChange);
+      document.addEventListener("visibilitychange", onVisibilityChange);
 
       const ro = new ResizeObserver(resize);
       ro.observe(canvas);
       resize();
-      updateReadout();
+      setMode(mode);
 
       if (reduced) {
         drawFrame(0.016);
       } else {
-        lastFrame = performance.now();
-        rafId = requestAnimationFrame(loop);
+        startLoop();
       }
 
       window.__tqsyMatrixCleanup = () => {
-        if (rafId !== null) cancelAnimationFrame(rafId);
+        stopLoop();
         ro.disconnect();
         canvas.removeEventListener("pointermove", onPointerMove);
         canvas.removeEventListener("pointerleave", onPointerLeave);
         window.removeEventListener("tqsy:audio-state", onAudioState);
         window.removeEventListener("tqsy:theme-change", onThemeChange);
+        document.removeEventListener("visibilitychange", onVisibilityChange);
         window.__tqsySetDotMode = null;
       };
     };

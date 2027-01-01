@@ -945,6 +945,12 @@ import { musicTrack } from "../data/site";
     window.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.altKey || e.metaKey) return;
       const activeEl = document.activeElement;
+
+      if (e.key === "Escape" && !playerCard.classList.contains("is-collapsed") && playerCard.contains(activeEl)) {
+        setCollapsed(true);
+        return;
+      }
+
       const tag = activeEl?.tagName;
       if (
         tag === "INPUT" ||
@@ -952,11 +958,6 @@ import { musicTrack } from "../data/site";
         tag === "SELECT" ||
         activeEl?.isContentEditable
       ) {
-        return;
-      }
-
-      if (e.key === "Escape" && !playerCard.classList.contains("is-collapsed") && playerCard.contains(activeEl)) {
-        setCollapsed(true);
         return;
       }
 

@@ -275,22 +275,45 @@
     const status = document.getElementById("cmdStatus");
     if (!overlay || !input || !list) return;
 
+    let previousFocus = null;
+
+    const getTrapTargets = () =>
+      Array.from(
+        overlay.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      ).filter((el) => el.offsetParent !== null);
+
+    const setBackgroundInert = (inert) => {
+      ["siteHeader", "main-content"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.inert = inert;
+      });
+      const footer = document.querySelector(".site-footer");
+      if (footer) footer.inert = inert;
+      const player = document.getElementById("playerCard");
+      if (player) player.inert = inert;
+    };
+
     const navigate = (href) => {
       closePalette();
       if (href.startsWith("#")) {
         const isHome = window.location.pathname === "/" || window.location.pathname === "/index.html";
         if (isHome) {
           document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
-        } else {
-          window.location.href = `/${href}`;
+          return;
         }
+        // Use Astro ClientRouter SPA navigation instead of full reload
+        const a = document.createElement("a");
+        a.href = `/${href}`;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
         return;
       }
       if (href.startsWith("http")) {
         window.open(href, "_blank", "noopener,noreferrer");
         return;
       }
-      // Prefer Astro ClientRouter link navigation when available
       const a = document.createElement("a");
       a.href = href;
       a.style.display = "none";
@@ -305,6 +328,17 @@
       setTimeout(() => {
         if (status.textContent === msg) status.textContent = "";
       }, 1800);
+    };
+
+    const selectDotMode = (mode, label) => {
+      if (typeof window.__tqsySetDotMode === "function") {
+        window.__tqsySetDotMode(mode);
+        setStatus(`已切换 ${label}`);
+        setTimeout(closePalette, 220);
+      } else {
+        window.__tqsyPendingDotMode = mode;
+        navigate("#top");
+      }
     };
 
     const commands = [
@@ -348,45 +382,21 @@
         title: "Sphere · 球体",
         keywords: "sphere 球体 dot matrix 3d",
         meta: "MODE",
-        run: () => {
-          if (typeof window.__tqsySetDotMode === "function") {
-            window.__tqsySetDotMode("sphere");
-            setStatus("已切换 Sphere");
-            setTimeout(closePalette, 220);
-          } else {
-            navigate("/#top");
-          }
-        },
+        run: () => selectDotMode("sphere", "Sphere"),
       },
       {
         group: "3D 点阵形态",
         title: "Wave · 波浪",
         keywords: "wave 波浪 matrix 3d",
         meta: "MODE",
-        run: () => {
-          if (typeof window.__tqsySetDotMode === "function") {
-            window.__tqsySetDotMode("wave");
-            setStatus("已切换 Wave");
-            setTimeout(closePalette, 220);
-          } else {
-            navigate("/#top");
-          }
-        },
+        run: () => selectDotMode("wave", "Wave"),
       },
       {
         group: "3D 点阵形态",
         title: "Ring · 轨道",
         keywords: "ring orbit 轨道 3d",
         meta: "MODE",
-        run: () => {
-          if (typeof window.__tqsySetDotMode === "function") {
-            window.__tqsySetDotMode("ring");
-            setStatus("已切换 Ring");
-            setTimeout(closePalette, 220);
-          } else {
-            navigate("/#top");
-          }
-        },
+        run: () => selectDotMode("ring", "Ring"),
       },
       {
         group: "操作",
@@ -404,8 +414,10 @@
         keywords: "music play pause audio 音乐 播放",
         meta: "M",
         run: () => {
+          const audio = document.getElementById("mainAudio");
+          const willPlay = audio ? audio.paused : !window.__tqsyIsPlaying;
           document.getElementById("playBtn")?.click();
-          setStatus(window.__tqsyIsPlaying ? "已暂停" : "播放中");
+          setStatus(willPlay ? "播放中" : "已暂停");
           setTimeout(closePalette, 240);
         },
       },
@@ -416,16 +428,21 @@
         meta: "COPY",
         run: () => {
           const addr = "tqishengyan@gmail.com";
-          navigator.clipboard
-            ?.writeText(addr)
-            .then(() => {
-              setStatus("已复制邮箱 ✓");
-              setTimeout(closePalette, 480);
-            })
-            .catch(() => {
-              window.location.href = `mailto:${addr}`;
-              closePalette();
-            });
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            navigator.clipboard
+              .writeText(addr)
+              .then(() => {
+                setStatus("已复制邮箱 ✓");
+                setTimeout(closePalette, 480);
+              })
+              .catch(() => {
+                window.location.href = `mailto:${addr}`;
+                closePalette();
+              });
+          } else {
+            window.location.href = `mailto:${addr}`;
+            closePalette();
+          }
         },
       },
       {
@@ -441,7 +458,7 @@
     let selectedIndex = 0;
 
     const renderList = () => {
-      list.innerHTML = "";
+      list.textContent = "";
       if (filtered.length === 0) {
         const empty = document.createElement("div");
         empty.className = "cmd-empty";
@@ -465,13 +482,25 @@
         btn.className = idx === selectedIndex ? "cmd-item is-selected" : "cmd-item";
         btn.setAttribute("role", "option");
         btn.setAttribute("aria-selected", String(idx === selectedIndex));
-        btn.innerHTML = `
-          <span class="cmd-item-main">
-            <span class="cmd-item-dot" aria-hidden="true"></span>
-            <span class="cmd-item-title">${cmd.title}</span>
-          </span>
-          <span class="cmd-item-meta">${cmd.meta}</span>
-        `;
+
+        const mainSpan = document.createElement("span");
+        mainSpan.className = "cmd-item-main";
+
+        const dotSpan = document.createElement("span");
+        dotSpan.className = "cmd-item-dot";
+        dotSpan.setAttribute("aria-hidden", "true");
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "cmd-item-title";
+        titleSpan.textContent = cmd.title;
+
+        const metaSpan = document.createElement("span");
+        metaSpan.className = "cmd-item-meta";
+        metaSpan.textContent = cmd.meta;
+
+        mainSpan.append(dotSpan, titleSpan);
+        btn.append(mainSpan, metaSpan);
+
         btn.addEventListener("pointerenter", () => {
           selectedIndex = idx;
           syncSelection();
@@ -506,14 +535,22 @@
     };
 
     const openPalette = () => {
+      previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       overlay.hidden = false;
+      setBackgroundInert(true);
       input.value = "";
       applyQuery("");
       requestAnimationFrame(() => input.focus());
     };
 
     const closePalette = () => {
+      if (overlay.hidden) return;
       overlay.hidden = true;
+      setBackgroundInert(false);
+      if (previousFocus && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
+      previousFocus = null;
     };
 
     window.__tqsyOpenCmd = openPalette;
@@ -545,6 +582,21 @@
       } else if (e.key === "Escape") {
         e.preventDefault();
         closePalette();
+      }
+    });
+
+    overlay.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab" || overlay.hidden) return;
+      const targets = getTrapTargets();
+      if (targets.length === 0) return;
+      const first = targets[0];
+      const last = targets[targets.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     });
 

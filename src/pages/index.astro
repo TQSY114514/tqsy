@@ -254,24 +254,46 @@ const filterTabs = [
           <div class="catalogue" id="secondaryProjectsGrid">
             {
               catalogueProjects.map((project) => (
-                <a
-                  href={project.demoUrl ?? project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <article
                   class="cat-row project-card reveal"
                   data-category={project.category}
                 >
                   <span class="cat-index">{project.index}</span>
                   <div class="cat-main">
-                    <h3 class="cat-name">{project.name}</h3>
+                    <h3 class="cat-name">
+                      <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                        {project.name}
+                      </a>
+                    </h3>
                     <p class="cat-summary">{project.summary}</p>
+                    <div class="cat-links">
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="editorial-link"
+                      >
+                        <span>GitHub</span>
+                        <svg aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
+                      </a>
+                      {project.demoUrl && (
+                        <a
+                          href={project.demoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="editorial-link"
+                        >
+                          <span>{project.demoLabel ?? "访问"}</span>
+                          <svg aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
+                        </a>
+                      )}
+                    </div>
                   </div>
                   <div class="cat-right">
                     <span class="cat-spec tabular">{project.specLine}</span>
                     <span class="cat-year tabular">{project.liveYear}</span>
-                    <svg class="cat-arrow" aria-hidden="true"><use href="#icon-arrowUpRight"></use></svg>
                   </div>
-                </a>
+                </article>
               ))
             }
           </div>
@@ -317,7 +339,7 @@ const filterTabs = [
         <div class="contact-block reveal">
           <div class="contact-head">
             <span class="contact-prompt">联系</span>
-            <span class="contact-hint">点击复制邮箱</span>
+            <span class="contact-hint" id="contactHint">点击复制邮箱</span>
           </div>
 
           <button
@@ -325,7 +347,7 @@ const filterTabs = [
             class="primary-email-btn email-trigger"
             data-user={primaryEmail.user}
             data-host={primaryEmail.host}
-            aria-label="复制主邮箱地址"
+            aria-describedby="contactHint"
           >
             <span class="email-flip-mask">
               <span class="email-flip-inner">
@@ -926,27 +948,23 @@ const filterTabs = [
     grid-template-columns: 38px minmax(0, 1fr) auto;
     gap: 18px;
     align-items: baseline;
-    padding: 22px 0;
+    padding: 22px 12px;
+    margin: 0 -12px;
+    border-radius: 6px;
     border-bottom: 1px solid var(--rule);
-    transition: opacity 0.35s var(--ease);
+    transition:
+      background-color 0.25s var(--ease),
+      border-bottom-color 0.25s var(--ease);
   }
 
   @media (hover: hover) {
-    .catalogue:hover .cat-row:not(:hover) {
-      opacity: 0.42;
-    }
-
-    .cat-row:hover .cat-name {
-      color: var(--accent);
+    .cat-row:hover {
+      background-color: var(--surface-hover);
+      border-bottom-color: var(--rule-strong);
     }
 
     .cat-row:hover .cat-spec {
       color: var(--text);
-    }
-
-    .cat-row:hover .cat-arrow {
-      transform: translate(3px, -2px);
-      color: var(--accent);
     }
   }
 
@@ -960,7 +978,7 @@ const filterTabs = [
   .cat-main {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
   }
 
@@ -970,7 +988,22 @@ const filterTabs = [
     font-weight: 400;
     line-height: 1.15;
     color: var(--text);
+  }
+
+  .cat-name a {
     transition: color 0.25s var(--ease);
+  }
+
+  .cat-name a:hover {
+    color: var(--accent);
+  }
+
+  .cat-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    margin-top: 4px;
   }
 
   .cat-summary {
