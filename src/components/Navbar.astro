@@ -37,6 +37,17 @@ const navItems = [
       <div class="header-controls">
         <button
           type="button"
+          id="cmdTrigger"
+          class="cmd-trigger"
+          aria-label="打开快捷命令面板"
+          title="快捷命令 (⌘K / Ctrl+K)"
+        >
+          <span class="cmd-trigger-glyph">⌘</span>
+          <span>K</span>
+        </button>
+
+        <button
+          type="button"
           id="themeToggle"
           class="theme-btn"
           aria-label="切换浅色或深色主题"
@@ -97,8 +108,8 @@ const navItems = [
   .site-header.is-scrolled,
   .site-header.is-menu-open {
     background-color: var(--nav-bg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(16px) saturate(130%);
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
     border-bottom-color: var(--rule);
   }
 
@@ -128,13 +139,13 @@ const navItems = [
   .header-right {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 24px;
   }
 
   .nav-desktop {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 26px;
   }
 
   .nav-link {
@@ -174,13 +185,44 @@ const navItems = [
   .header-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+  }
+
+  .cmd-trigger {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background-color: var(--surface-hover);
+    box-shadow: inset 0 1px 0 0 var(--specular-soft);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition:
+      color 0.22s var(--ease),
+      border-color 0.22s var(--ease),
+      background-color 0.22s var(--ease);
+  }
+
+  .cmd-trigger:hover {
+    color: var(--text);
+    border-color: var(--rule-strong);
+  }
+
+  .cmd-trigger-glyph {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
   }
 
   .theme-btn,
   .menu-btn {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 999px;
     border: 1px solid transparent;
     background: transparent;
@@ -207,13 +249,13 @@ const navItems = [
     fill: currentColor;
   }
 
-  /* Light mode shows moon (click to switch to dark); dark mode shows sun */
-  :global([data-theme="dark"]) .icon-moon {
+  /* Dark mode shows sun (switch to light); light mode shows moon (switch to dark) */
+  :global([data-theme="dark"]) .icon-moon,
+  :global(:root:not([data-theme="light"])) .icon-moon {
     display: none;
   }
 
-  :global([data-theme="light"]) .icon-sun,
-  :global(:root:not([data-theme="dark"])) .icon-sun {
+  :global([data-theme="light"]) .icon-sun {
     display: none;
   }
 
@@ -278,6 +320,10 @@ const navItems = [
       display: none;
     }
 
+    .cmd-trigger {
+      display: none;
+    }
+
     .menu-btn {
       display: inline-flex;
     }
@@ -304,6 +350,7 @@ const navItems = [
       const { signal } = controller;
 
       const header = document.getElementById("siteHeader");
+      const cmdTrigger = document.getElementById("cmdTrigger");
       const themeToggle = document.getElementById("themeToggle");
       const mobileMenuBtn = document.getElementById("mobileMenuBtn");
       const mobileDrawer = document.getElementById("mobileDrawer");
@@ -315,11 +362,19 @@ const navItems = [
       syncScrolled();
       window.addEventListener("scroll", syncScrolled, { passive: true, signal });
 
+      cmdTrigger?.addEventListener(
+        "click",
+        () => {
+          if (typeof window.__tqsyOpenCmd === "function") window.__tqsyOpenCmd();
+        },
+        { signal }
+      );
+
       const syncThemeButton = (theme) => {
         if (!themeToggle) return;
         themeToggle.setAttribute(
           "aria-label",
-          theme === "dark" ? "切换到浅色纸张主题" : "切换到深色夜读主题"
+          theme === "dark" ? "切换到浅色纸张主题" : "切换到深色主题"
         );
       };
 
@@ -330,17 +385,18 @@ const navItems = [
         } catch {}
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
-          metaTheme.setAttribute("content", theme === "dark" ? "#0e0d0c" : "#f3efe6");
+          metaTheme.setAttribute("content", theme === "dark" ? "#0b0b0d" : "#f4f1ea");
         }
         syncThemeButton(theme);
+        window.dispatchEvent(new CustomEvent("tqsy:theme-change", { detail: { theme } }));
       };
 
-      syncThemeButton(document.documentElement.dataset.theme || "light");
+      syncThemeButton(document.documentElement.dataset.theme || "dark");
 
       themeToggle?.addEventListener(
         "click",
         () => {
-          const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+          const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
           const next = current === "dark" ? "light" : "dark";
           const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

@@ -20,8 +20,8 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.8;
-  letter-spacing: 0.015em;
+  line-height: 1.78;
+  letter-spacing: 0.012em;
   overflow-x: clip;
   transition:
     background-color 0.4s var(--ease),
@@ -64,7 +64,11 @@ a {
   text-decoration: none;
 }
 
-/* Archival fine paper grain */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fine archival grain overlay */
 .paper-grain {
   position: fixed;
   inset: 0;
@@ -99,8 +103,8 @@ a {
 
 .margin-grid {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: 204px minmax(0, 1fr);
+  gap: 44px;
   align-items: start;
 }
 
@@ -344,6 +348,7 @@ html.is-theme-transitioning::view-transition-new(root) {
   padding: 2px 6px;
   border-radius: var(--radius);
   background-color: var(--surface);
+  border: 1px solid var(--rule);
   color: var(--text);
 }
 
@@ -352,6 +357,7 @@ html.is-theme-transitioning::view-transition-new(root) {
   border-radius: var(--radius);
   background-color: var(--surface) !important;
   border: 1px solid var(--rule);
+  box-shadow: var(--shadow-surface);
   overflow-x: auto;
   line-height: 1.65;
   font-size: 0.86rem;
@@ -359,6 +365,7 @@ html.is-theme-transitioning::view-transition-new(root) {
 
 .prose pre code {
   padding: 0;
+  border: 0;
   background: transparent;
 }
 

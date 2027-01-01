@@ -14,6 +14,7 @@ import { ClientRouter } from "astro:transitions";
 import { allIcons } from "../data/icons";
 import { siteConfig } from "../data/site";
 import Navbar from "../components/Navbar.astro";
+import CommandPalette from "../components/CommandPalette.astro";
 import MusicPlayer from "../components/MusicPlayer.astro";
 import CustomCursor from "../components/CustomCursor.astro";
 
@@ -40,7 +41,7 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -53,14 +54,15 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
             const saved = localStorage.getItem("tqsy:theme");
             if (saved === "light" || saved === "dark") return saved;
           } catch {}
-          return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          // Dark obsidian default for precision Design Engineering aesthetic
+          return "dark";
         };
 
         const applyTheme = (theme) => {
           document.documentElement.dataset.theme = theme;
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) {
-            metaTheme.setAttribute("content", theme === "dark" ? "#0e0d0c" : "#f3efe6");
+            metaTheme.setAttribute("content", theme === "dark" ? "#0b0b0d" : "#f4f1ea");
           }
         };
 
@@ -68,15 +70,6 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
 
         if (!window.__tqsyThemeBound) {
           window.__tqsyThemeBound = true;
-          const schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
-          schemeMq.addEventListener("change", (e) => {
-            try {
-              const saved = localStorage.getItem("tqsy:theme");
-              if (saved === "light" || saved === "dark") return;
-            } catch {}
-            applyTheme(e.matches ? "dark" : "light");
-          });
-
           document.addEventListener("astro:after-swap", () => {
             applyTheme(resolveTheme());
           });
@@ -88,7 +81,7 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
 
     <link rel="preconnect" href="https://videotourl.com" crossorigin />
 
-    <meta name="theme-color" content="#f3efe6" />
+    <meta name="theme-color" content="#0b0b0d" />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" href={siteConfig.avatar} />
@@ -131,7 +124,7 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
       <div class="container footer-row">
         <div class="footer-left">
           <a href="/" class="footer-sig">TQSY<span class="footer-dot" aria-hidden="true"></span></a>
-          <span class="footer-copy">© 2026 天气圣盐</span>
+          <span class="footer-copy">© 2027 天气圣盐</span>
         </div>
         <nav class="footer-links" aria-label="页脚链接">
           <a href="/blog" class="footer-link">笔记</a>
@@ -149,6 +142,7 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
       </div>
     </footer>
 
+    <CommandPalette />
     <MusicPlayer />
     <CustomCursor />
 
@@ -176,7 +170,6 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
 
           document.documentElement.classList.add("has-reveal");
 
-          // Subtle 60ms stagger among sibling reveals inside the same parent
           const byParent = new Map();
           targets.forEach((el) => {
             const parent = el.parentElement;
@@ -240,7 +233,7 @@ const ogImageUrl = new URL("/og-image.png", siteConfig.siteUrl).toString();
 
   .site-footer {
     border-top: 1px solid var(--rule);
-    padding: 40px 0 92px;
+    padding: 40px 0 96px;
   }
 
   .footer-row {

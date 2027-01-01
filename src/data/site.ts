@@ -23,6 +23,7 @@ export interface ProjectItem {
   year: string;
   featured: boolean;
   stars?: number;
+  specLine: string;
   summary: string;
   specs: ProjectSpec[];
   stack: string[];
@@ -87,6 +88,7 @@ export const projects: ProjectItem[] = [
     year: "2026",
     featured: true,
     stars: 36,
+    specLine: "2 × 6 Palette · 3-Layer Glass · Revertible",
     summary:
       "DeepSeek Harness 官方扩展点外观插件。浅/深色各存一套 6 色调色盘，支持图片与视频三层背景、独立毛玻璃与 JSON 配色分享，卸载即还原。",
     specs: [
@@ -114,6 +116,7 @@ export const projects: ProjectItem[] = [
     year: "2026",
     featured: true,
     stars: 6,
+    specLine: "Electron + SQLite · 0 Telemetry · Local-first",
     summary:
       "桌面端本地优先 AI 工程工作台。Arena 2.0 多模型并发盲评与本地 ELO、Plan/Act 二元门禁配写前快照回滚、CodeMirror 6 与 LSP 语义雷达。",
     specs: [
@@ -140,6 +143,7 @@ export const projects: ProjectItem[] = [
     categoryLabel: "创意",
     year: "2026",
     featured: false,
+    specLine: "14,802 frames @ 60fps",
     summary:
       "Remotion 4 + React 19 编写的 1080p 60fps 叙事歌词 PV 引擎，纯代码驱动 3D 舞台与矢量动态图形。",
     specs: [
@@ -161,6 +165,7 @@ export const projects: ProjectItem[] = [
     categoryLabel: "创意",
     year: "2026",
     featured: false,
+    specLine: "~425 KB · Pure Canvas",
     summary:
       "HTML5 Canvas 全代码绘制的 3:32 《world.execute(me);》MV，每帧皆为歌曲时间的纯函数。",
     specs: [
@@ -180,6 +185,7 @@ export const projects: ProjectItem[] = [
     categoryLabel: "插件",
     year: "2026",
     featured: false,
+    specLine: "Damped Spring · VS Code",
     summary: "把 Neovide 风格的阻尼弹簧光标搬进 VS Code，本页的跟随圆点即采用同款物理模型。",
     specs: [
       { label: "HOST", value: "VS Code Extension" },
@@ -198,6 +204,7 @@ export const projects: ProjectItem[] = [
     categoryLabel: "AI 工具",
     year: "2026",
     featured: false,
+    specLine: "Qianfan v2 · OpenClaw",
     summary: "OpenClaw web_search 的百度千帆 v2/ai_search Provider，输出结构化中文检索结果。",
     specs: [
       { label: "HOST", value: "OpenClaw" },
