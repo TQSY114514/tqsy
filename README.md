@@ -9,6 +9,7 @@ public/
 ├── avatar.jpg               # 个人头像（非 MIT 素材，见版权说明）
 ├── cover.jpg                # 音乐封面（非 MIT 素材，见版权说明）
 ├── og-image.png             # 社交分享卡片图（1200×630）
+├── THIRD-PARTY-NOTICES.txt  # 随站分发的字体版权声明与 SIL OFL 1.1 全文
 └── projects/                # 主推作品双主题展示图（WebP）
 src/
 ├── content.config.ts        # Astro 5 Content Layer 集合定义（blog）
